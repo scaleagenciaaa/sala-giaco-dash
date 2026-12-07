@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sala | Giaco · Dashboard de Tráfego</title>
+<script>try{var t=localStorage.getItem('sala_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="styles.css?t=20261207a">
+</head>
+<body>
+<div id="app">
+  <input type="checkbox" id="navToggle">
+  <label class="nav-overlay" for="navToggle"></label>
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-main">Giaco</div><div class="logo-sub">A Sala do Conselho</div></div>
+    <a class="tab nav-item" href="./" style="text-decoration:none"><span class="ic">←</span><span class="nv">Dash nova <small>Sala FORM7 · Café</small></span></a>
+    <div class="sec">Dashboards</div>
+    <nav class="tabs main" id="mainTabs">
+      <button class="tab nav-item active" data-tab="geral"><span class="ic">◱</span><span class="nv">Geral <small>todos da dash</small></span></button>
+      <button class="tab nav-item" data-tab="f7"><span class="ic">◨</span><span class="nv">FORM7 <small>captação · form ABI</small></span></button>
+      <button class="tab nav-item" data-tab="mtr"><span class="ic">◧</span><span class="nv">MTR <small>captação · perfil</small></span></button>
+      <button class="tab nav-item" data-tab="cafe"><span class="ic">☕</span><span class="nv">Café <small>captação · Meta MCP</small></span></button>
+      <button class="tab nav-item" data-tab="imersao"><span class="ic">◩</span><span class="nv">Imersão <small>vendas · Meta MCP</small></span></button>
+      <button class="tab nav-item" data-tab="aquecimento"><span class="ic">◎</span><span class="nv">Aquecimento <small>alcance · Meta MCP</small></span></button>
+      <button class="tab nav-item" data-tab="seguidores"><span class="ic">◉</span><span class="nv">Seguidores <small>perfil · Meta MCP</small></span></button>
+    </nav>
+    <div class="foot">Somente leitura · planilhas atualizam ~30 min<br>Meta MCP: atualização manual</div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <label class="ham" for="navToggle" title="Menu">☰</label>
+      <div class="ptitle" id="ptitle">Geral</div>
+      <div class="sep"></div>
+      <button class="btn" id="themeBtn" title="Alternar tema claro/escuro">◐ Tema</button>
+      <div class="spacer"></div>
+      <div class="updated">Atualizado <b id="updated">—</b><br><span class="live">● ao vivo</span> · imposto Meta ×<b id="taxf">1,1385</b></div>
+    </div>
+
+    <div class="page-content">
+      <section class="funnel-tab" id="tab-geral"></section>
+      <section class="funnel-tab hidden" id="tab-f7"></section>
+      <section class="funnel-tab hidden" id="tab-mtr"></section>
+      <section class="funnel-tab hidden" id="tab-cafe"></section>
+      <section class="funnel-tab hidden" id="tab-imersao"></section>
+      <section class="funnel-tab hidden" id="tab-aquecimento"></section>
+      <section class="funnel-tab hidden" id="tab-seguidores"></section>
+      <footer class="foot-note">Sala | Giaco · painel de performance · dados agregados, somente leitura · imposto Meta incluso no investimento e nas métricas</footer>
+    </div>
+  </div>
+</div>
+
+<script src="data.js?t=20261207a"></script>
+<script src="data-imersao.js?t=20261207a"></script>
+<script src="data-mcp.js?t=20261207a"></script>
+<script src="data-cafe.js?t=20261207a"></script>
+<script src="app.js?t=20261207a"></script>
+</body>
+</html>

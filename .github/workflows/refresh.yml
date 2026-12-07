@@ -25,8 +25,8 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.js
-          if (git status --porcelain data.js) {
+          git add data.js data-sala.js
+          if (git status --porcelain data.js data-sala.js) {
             git commit -m ("auto: cloud " + (Get-Date -Format 'yyyy-MM-dd HH:mm'))
             git pull --rebase origin main
             git push

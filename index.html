@@ -1,59 +1,723 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- cache-bust: pagina nunca servida de cache; dados mudam a cada 30 min -->
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="robots" content="noindex, nofollow">
-<title>Sala | Giaco · Dashboard de Tráfego</title>
-<script>try{var t=localStorage.getItem('sala_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?t=20261207a">
+<title>Sala | Giaco · Captação de Leads</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>/* ============================================================================
+   IDENTIDADE VISUAL — TODAS as cores da dashboard ficam AQUI.
+   Este arquivo NÃO tem lógica de dados nem layout: mexa aqui para trocar cores.
+   O tema CLARO é o padrão; o ESCURO é a versão alternativa (toggle).
+   ============================================================================ */
+
+/* ------------------------------ TEMA CLARO (padrão) ------------------------ */
+:root{
+  --text-primary:#1A1D2E; --bg:#F4F5F8; --surface:#FFFFFF; --border:#E6E8EE;
+  --muted:#6B7280; --ink:#1A1D2E; --selected:#DBEAFE;
+  --accent-blue:#3B5BDB; --accent-blue-light:#EEF2FF;
+  --good:#0CA30C; --bad:#E34948; --yellow:#E8A400; --aqua:#1BAF7A; --red:#E34948; --black:#1A1D2E;
+  --grid:#EEF0F5; --thead:#F5F7FB; --tfoot:#EEF1F7;
+  /* séries de gráfico (paleta) */
+  --cc1:#3B5BDB; --cc2:#1BAF7A; --cc3:#E34948; --cc4:#E8A400; --cc5:#8AA0F0;
+  --cc6:#9B59B6; --cc7:#16A085; --cc8:#E67E22; --cc9:#F97316; --cc10:#6366F1;
+  /* linhas semânticas dos gráficos (Leads/MQLs/Gasto/CPL/CPMQL) */
+  --chart-leads:#3B5BDB; --chart-mqls:#0891B2; --chart-gasto:#E34948;
+  --chart-cpl:#1A1D2E; --chart-cpmql:#E8A400;
+  /* barras auxiliares */
+  --bar-q:#1BAF7A; --bar-noq:#B3B1A8;
+  /* heatmap por coluna (uma cor fixa por métrica; a opacidade varia no JS) */
+  --heat-gasto:#E34948; --heat-leads:#3B5BDB; --heat-mqls:#0891B2; --heat-roas:#FFD400; --heat-vendas:#1BAF7A;
+  --heat-la:#F97316; --heat-cpla:#9CA3AF; --heat-agd:#8B5CF6;
+  /* destaque de etapas do funil (Mar01): MQL azulado · Gasto avermelhado · Faturamento esverdeado */
+  --step-mql-bg:#EAF0FF; --step-mql-bd:#3B5BDB;
+  --step-gasto-bg:#FDECEC; --step-gasto-bd:#E34948;
+  --step-fat-bg:#E9F9EE; --step-fat-bd:#0CA30C;
+}
+
+/* ------------------------------ TEMA ESCURO (toggle) ----------------------- */
+:root[data-theme="dark"]{
+  --text-primary:#0A0C11;      /* fundo da sidebar (mais escuro que o fundo principal) */
+  --bg:#0F1117;                /* Fundo principal */
+  --surface:#171A22;           /* Cards */
+  --border:#2A2F3A;            /* Bordas */
+  --ink:#F2F3F5;               /* Texto principal */
+  --muted:#9AA1AD;             /* Texto secundário */
+  --accent-blue:#5B7BF0;       /* Accent: botões, links, abas ativas, foco */
+  --accent-blue-light:#1B2440; /* fundo sutil azulado: badges, hover de linha, hero */
+  --selected:#26365F;          /* Linha selecionada */
+  --good:#22C55E;              /* Positivo */
+  --bad:#EF4444;               /* Negativo */
+  --red:#EF4444;
+  --yellow:#F59E0B;            /* Alerta */
+  --aqua:#06B6D4;              /* Info */
+  --black:#0F1117;
+  --grid:#252A34;              /* Linhas do gráfico */
+  --thead:#1E222C;             /* Cabeçalho de tabela */
+  --tfoot:#1B1F27;
+  /* PALETA dos GRÁFICOS — mais vívida/saturada (até 10 séries) */
+  --cc1:#2F6BFF; --cc2:#16D66B; --cc3:#FF3B47; --cc4:#FFB020; --cc5:#9D5CFF;
+  --cc6:#1FD5EC; --cc7:#FF4D8D; --cc8:#9BE015; --cc9:#FF8A1F; --cc10:#6D7BFF;
+  /* linhas semânticas dos gráficos (vívidas) */
+  --chart-leads:#2F6BFF; --chart-mqls:#22D3EE; --chart-gasto:#FF3B47;
+  --chart-cpl:#F2F3F5; --chart-cpmql:#FFB020;
+  /* barras auxiliares */
+  --bar-q:#16D66B; --bar-noq:#5A6070;
+  /* heatmap por coluna: Gasto vermelho · Leads azul · MQLs ciano · Vendas verde · ROAS amarelo ·
+     Leads A laranja · CPL-A cinza claro · AGDs roxo */
+  --heat-gasto:#EF4444; --heat-leads:#3B82F6; --heat-mqls:#22D3EE; --heat-roas:#FFD400; --heat-vendas:#22C55E;
+  --heat-la:#FB923C; --heat-cpla:#9AA1AD; --heat-agd:#A78BFA;
+  /* destaque de etapas do funil (Mar01): MQL azulado · Gasto avermelhado · Faturamento esverdeado */
+  --step-mql-bg:#16233F; --step-mql-bd:#5B7BF0;
+  --step-gasto-bg:#3A1D20; --step-gasto-bd:#EF4444;
+  --step-fat-bg:#132B1D; --step-fat-bd:#22C55E;
+}
+
+/* ============================================================================
+   LAYOUT / COMPONENTES — estrutura, espaçamento, tabelas, funil, gráficos.
+   Cores ficam SEMPRE em identidade-visual.css (via variáveis var(--...)).
+   ============================================================================ */
+  *{box-sizing:border-box}
+  html,body{margin:0; height:100%; overflow-x:hidden}
+  body{background:var(--bg); color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; font-size:14px; -webkit-font-smoothing:antialiased}
+  #app{display:flex; height:100vh}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{width:220px; flex:0 0 220px; background:var(--text-primary); color:#fff; position:fixed; top:0; left:0; bottom:0; display:flex; flex-direction:column; z-index:40}
+  .sidebar .logo{padding:20px 20px 14px}
+  .sidebar .logo-main{font-weight:800; font-size:18px; letter-spacing:.02em}
+  .sidebar .logo-sub{font-size:.7rem; text-transform:uppercase; letter-spacing:.14em; opacity:.35; margin-top:2px}
+  .sidebar .sec{font-size:.65rem; text-transform:uppercase; letter-spacing:.1em; opacity:.3; padding:16px 20px 6px}
+  .nav-item{display:flex; align-items:center; gap:10px; padding:10px 20px; color:#c7c9d6; cursor:pointer; border-left:3px solid transparent; font-size:13.5px}
+  .nav-item:hover{background:rgba(255,255,255,.06); color:#fff}
+  .nav-item.active{background:rgba(59,91,219,.18); color:#fff; border-left-color:var(--accent-blue)}
+  .nav-item .ic{width:16px; text-align:center; opacity:.9}
+  .sidebar .foot{margin-top:auto; border-top:1px solid rgba(255,255,255,.08); padding:12px 20px; font-size:11px; opacity:.35}
+  .ham{display:none}
+  #navToggle{display:none}
+  .nav-overlay{display:none}
+
+  .main-area{margin-left:220px; flex:1 1 auto; min-width:0; height:100vh; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column}
+
+  /* ---------- Topbar ---------- */
+  .topbar{position:sticky; top:0; z-index:30; background:var(--surface); border-bottom:1px solid var(--border); min-height:64px;
+    display:flex; align-items:center; gap:12px; padding:8px 20px; flex-wrap:wrap}
+  .topbar .ptitle{font-weight:700; font-size:16px; white-space:nowrap}
+  .sep{width:1px; height:26px; background:var(--border)}
+  .chip{border:1px solid var(--border); background:var(--surface); color:var(--ink); border-radius:999px; padding:5px 10px; font-size:12px; cursor:pointer; white-space:nowrap}
+  .chip:hover{border-color:var(--accent-blue); color:var(--accent-blue)}
+  .chip.active{background:var(--accent-blue); border-color:var(--accent-blue); color:#fff}
+
+  /* ---------- Seletor de período (estilo Data Studio) ---------- */
+  .period-picker{position:relative}
+  .period-btn{gap:9px}
+  .period-btn .period-ic{font-size:14px; line-height:1}
+  .period-btn .period-label{font-variant-numeric:tabular-nums}
+  .period-btn .period-caret{color:var(--muted); font-size:10px}
+  .period-pop{position:absolute; top:calc(100% + 8px); left:0; z-index:60; width:600px; max-width:94vw;
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.28);
+    display:flex; flex-direction:column; overflow:hidden}
+  .period-pop[hidden]{display:none}
+  .pp-body{display:flex; gap:0}
+  .pp-presets{display:flex; flex-direction:column; gap:3px; padding:12px 10px; border-right:1px solid var(--border); min-width:132px; background:var(--bg)}
+  .pp-preset{text-align:left; border:1px solid transparent; background:transparent; color:var(--ink); border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; white-space:nowrap}
+  .pp-preset:hover{background:var(--accent-blue-light); border-color:var(--border)}
+  .pp-preset.active{background:var(--accent-blue); border-color:var(--accent-blue); color:#fff; font-weight:600}
+  .pp-cals{display:flex; gap:12px; padding:12px 12px; flex:1 1 auto; min-width:0; flex-wrap:nowrap}
+  .pp-cal{flex:1 1 0; min-width:0}
+  .pp-cal-head .pp-cal-title{font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600}
+  .pp-cal-nav{display:flex; align-items:center; justify-content:space-between; margin:5px 0 4px}
+  .pp-cal-month{font-size:12px; font-weight:600}
+  .pp-nav{width:22px; height:22px; border:1px solid var(--border); background:var(--surface); color:var(--ink); border-radius:6px; cursor:pointer; font-size:13px; line-height:1; display:inline-flex; align-items:center; justify-content:center}
+  .pp-nav:hover{border-color:var(--accent-blue); color:var(--accent-blue)}
+  .pp-dow{display:grid; grid-template-columns:repeat(7,1fr); gap:1px; margin-bottom:1px}
+  .pp-dow span{text-align:center; font-size:9.5px; color:var(--muted); padding:1px 0}
+  .pp-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:1px}
+  .pp-day{aspect-ratio:1/1; border:1px solid transparent; background:transparent; color:var(--ink); border-radius:50%; cursor:pointer; font-size:10.5px; display:inline-flex; align-items:center; justify-content:center; padding:0}
+  .pp-day:hover:not(.empty){border-color:var(--accent-blue)}
+  .pp-day.empty{cursor:default}
+  .pp-day.in{background:var(--accent-blue-light); border-radius:0}
+  .pp-day.sel{background:var(--accent-blue); color:#fff; border-radius:50%; font-weight:600}
+  .pp-day.in.edge-l{border-top-left-radius:50%; border-bottom-left-radius:50%}
+  .pp-day.in.edge-r{border-top-right-radius:50%; border-bottom-right-radius:50%}
+  .pp-foot{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border-top:1px solid var(--border); background:var(--bg)}
+  .pp-range{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .pp-actions{display:flex; gap:8px}
+  @media(max-width:520px){ .pp-body{flex-direction:column} .pp-presets{flex-direction:row; flex-wrap:wrap; border-right:0; border-bottom:1px solid var(--border); min-width:0} }
+  .spacer{flex:1 1 auto}
+  .updated{font-size:11.5px; color:var(--muted); text-align:right; line-height:1.3}
+  .btn{border:1px solid var(--border); background:var(--surface); color:var(--ink); border-radius:9px; padding:8px 12px; font-size:12.5px; cursor:pointer; display:inline-flex; gap:7px; align-items:center; white-space:nowrap}
+  .btn:hover{border-color:var(--accent-blue)}
+  .btn.primary{background:var(--accent-blue); border-color:var(--accent-blue); color:#fff}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn .spin{display:inline-block}
+  .btn.loading .spin{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* toggle "Imposto Meta" (aplica TAX_FACTOR sobre o gasto do Meta Ads) */
+  .tax-toggle{display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none}
+  .toggle-track{width:38px; height:22px; border-radius:999px; background:#cfd2dc; position:relative; transition:.15s}
+  .toggle-thumb{position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.15s; box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .tax-toggle.on .toggle-track{background:var(--accent-blue)}
+  .tax-toggle.on .toggle-thumb{left:18px}
+  .toggle-label{font-size:12.5px; color:var(--muted); white-space:nowrap}
+  .tax-toggle.on .toggle-label{color:var(--accent-blue); font-weight:600}
+  /* larguras médias: compacta a topbar para tudo caber sem vazar */
+  @media(max-width:1280px){
+    .topbar{gap:8px; padding:8px 12px}
+    .topbar .updated{display:none}
+    .topbar .btn{padding:7px 9px; font-size:12px}
+    .toggle-label{font-size:12px}
+  }
+
+  /* ---------- Page content ---------- */
+  .page-content{padding:24px 24px 60px}
+  .page{display:none}
+  .page.active{display:block}
+  .sec-title{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:22px 0 12px}
+  .sec-title:first-child{margin-top:0}
+
+  .grid{display:grid; gap:16px}
+  /* minmax(0,1fr) em vez de 1fr puro: evita que o conteúdo intrínseco de um filho
+     (ex.: rótulo longo de gráfico de barras) force a coluna/grid a estourar a largura
+     disponível — sem isso, o grid podia "vazar" e criar scroll horizontal na PÁGINA. */
+  .two-col{grid-template-columns:380px minmax(0,1fr)}
+  .three-col{grid-template-columns:360px minmax(0,1fr)}
+  .funnel-grid{grid-template-columns:350px minmax(0,1fr); align-items:stretch}
+  /* 1ª dobra: a seção inteira (cards + gráfico + tabela) ocupa exatamente a altura visível da tela;
+     os cards se distribuem uniformemente e o painel divide 50/50 gráfico/tabela */
+  .funnel-grid{height:calc(100vh - 150px); min-height:640px; grid-template-rows:minmax(0,1fr)}
+  .funnel-grid > .card{display:flex; flex-direction:column; min-height:0; overflow:auto}
+  .funnel-grid > .card .funnel{flex:1 1 auto; min-height:0; gap:6px}
+  .funnel-grid > .card .step{flex:1 1 0; min-height:48px; padding:6px 14px}
+  .funnel-grid > .card .step .s-label{margin-bottom:1px}
+  .funnel-grid > .card .note{flex:0 0 auto; font-size:10px; line-height:1.3; margin:8px 0 0}
+  /* painel (gráfico + tabela diária) com a MESMA altura da coluna de cards do funil:
+     50% gráfico / 50% tabela. contain:size => a altura do painel não influencia a linha do grid
+     (quem manda é o funil); min-height é só um piso. */
+  .funnel-grid > .panel{display:flex; flex-direction:column; contain:size; min-height:0}
+  .funnel-grid > .panel > .panel-chart{flex:1 1 0; min-height:0; display:flex; flex-direction:column}
+  .funnel-grid > .panel > .panel-chart .chart-box{flex:1 1 0; height:auto; min-height:150px}
+  .funnel-grid > .panel > .tbl-wrap{flex:1 1 0; min-height:0; max-height:none}
+  .funnel-grid > .panel > .note{flex:0 0 auto}
+  .funnel-charts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-content:start}
+  /* Mar02: três colunas de tamanho igual · Mar05: quatro gráficos na mesma linha */
+  .ind-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; align-items:stretch}
+  .ind-grid > .card{min-width:0}
+  .trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:stretch}
+  /* trio: os 3 cards com a MESMA altura (a tabela alinha com o gráfico/donut ao lado);
+     o conteúdo interno cresce para preencher, sem mudar a altura total da seção */
+  .trio > .card{display:flex; flex-direction:column; min-width:0}
+  .trio > .card > .chart-box, .trio > .card > .donut-wrap, .trio > .card > .tbl-wrap{flex:1 1 auto; min-height:0}
+  .row4{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; align-content:start}
+  @media(max-width:1000px){.two-col,.three-col,.funnel-grid{grid-template-columns:1fr}
+    .funnel-grid{height:auto; min-height:0; grid-template-rows:none}
+    .funnel-grid > .card .step{flex:none; padding:11px 15px}
+    .funnel-grid > .panel{contain:none; min-height:0; display:block}
+    .funnel-grid > .panel > .panel-chart .chart-box{height:260px}
+    .funnel-grid > .panel > .tbl-wrap{max-height:250px}}
+  @media(max-width:1200px){.funnel-charts{grid-template-columns:1fr}}
+  @media(max-width:1200px){.trio{grid-template-columns:1fr} .row4{grid-template-columns:1fr 1fr}}
+  @media(max-width:640px){.row4{grid-template-columns:1fr}}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; min-width:0}
+  .card h3{margin:0 0 2px; font-size:14px}
+  .card .hint{font-size:12px; color:var(--muted); margin:0 0 10px}
+
+  /* combo chart + tabela colados na mesma seção */
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden}
+  .panel .panel-chart{padding:16px 16px 6px}
+  .panel .panel-chart h3{margin:0 0 2px; font-size:14px}
+  .panel .panel-chart .hint{font-size:12px; color:var(--muted); margin:0 0 8px}
+
+  /* KPIs */
+  .kpis{display:grid; gap:12px}
+  .kpis.n1{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .kpis.n2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .kpi{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 15px}
+  .kpi .kl{font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; gap:6px}
+  .kpi .kv{font-size:24px; font-weight:700; letter-spacing:-.02em; margin-top:6px}
+  .kpi .ka{font-size:11.5px; color:var(--muted); margin-top:3px}
+  .kpis.n2 .kpi .kv{font-size:19px}
+  .kpi.hero{background:linear-gradient(180deg,var(--accent-blue-light),var(--surface)); border-color:var(--accent-blue)}
+  .kpi.hero .kv{color:var(--accent-blue)}
+  .pill{font-size:10.5px; padding:1px 7px; border-radius:999px; border:1px solid var(--border); color:var(--muted)}
+  .pill.q{color:var(--good); border-color:#bfe6bf}
+
+  .chart-box{position:relative; height:260px; min-width:0}
+  .chart-box canvas{max-width:100%}
+  .chart-sm{height:190px}
+
+  /* Funnel */
+  .funnel{display:flex; flex-direction:column; gap:7px}
+  .step{display:flex; align-items:center; justify-content:space-between; gap:14px; row-gap:8px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:11px 15px; border-left:4px solid var(--accent-blue)}
+  .step.na{border-left-color:var(--border); opacity:.7}
+  /* Mar01: destaque das etapas Gasto (avermelhado) e Leads — a etapa final deste
+     funil de formulário nativo — (azulado, mesmo tom do MQL do template) + fonte mais forte */
+  .step.hl-mql,.step.hl-lead{background:var(--step-mql-bg); border-left-color:var(--step-mql-bd)}
+  .step.hl-gasto{background:var(--step-gasto-bg); border-left-color:var(--step-gasto-bd)}
+  .step.hl-fat{background:var(--step-fat-bg); border-left-color:var(--step-fat-bd)}
+  .step.hl-mql,.step.hl-lead,.step.hl-fat,.step.hl-gasto{flex-wrap:nowrap}
+  .step.hl-mql .m-val,.step.hl-lead .m-val,.step.hl-gasto .m-val,.step.hl-fat .m-val{font-size:21px; font-weight:700}
+  .step.hl-mql .m-label,.step.hl-lead .m-label,.step.hl-gasto .m-label,.step.hl-fat .m-label{font-weight:600; color:var(--ink)}
+  .step .step-main{min-width:0}
+  .step .m-label{font-size:11.5px; color:var(--muted)}
+  .step .m-val{font-size:20px; font-weight:700; letter-spacing:-.02em; white-space:nowrap}
+  .step .secs{display:flex; gap:12px; flex-wrap:nowrap; justify-content:flex-end; text-align:right; flex-shrink:0; margin-left:auto}
+  .step .secs .s-label{font-size:10.5px; color:var(--muted); display:block; margin-bottom:3px}
+  .step .secs .s-val{font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .na-tag{font-size:10.5px; color:var(--muted); border:1px dashed var(--border); border-radius:999px; padding:2px 8px}
+
+  /* Tables */
+  .table-chart-pair{background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-top:16px}
+  .table-chart-pair .thead-title{padding:12px 15px 0; font-weight:600; font-size:14px}
+  .tbl-wrap{overflow:auto; position:relative; scrollbar-width:thin; scrollbar-color:var(--border) transparent}
+  .tbl-wrap::-webkit-scrollbar{width:7px; height:7px}
+  .tbl-wrap::-webkit-scrollbar-track{background:transparent}
+  .tbl-wrap::-webkit-scrollbar-thumb{background:var(--border); border-radius:999px; border:2px solid transparent; background-clip:padding-box}
+  .tbl-wrap::-webkit-scrollbar-thumb:hover{background:var(--muted); background-clip:padding-box}
+  .tbl-wrap::-webkit-scrollbar-corner{background:transparent}
+  .tbl-normal{max-height:250px}
+  .tbl-double{max-height:420px}
+  table.dt{border-collapse:separate; border-spacing:0; min-width:100%; font-size:12.5px; table-layout:fixed}
+  table.dt th, table.dt td{padding:7px 10px; border-bottom:1px solid var(--border); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  table.dt thead th{position:sticky; top:0; z-index:2; background:var(--thead); color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.03em; text-align:right; cursor:pointer; user-select:none}
+  table.dt thead th .rsz{position:absolute; right:0; top:0; width:9px; height:100%; cursor:col-resize; z-index:3}
+  table.dt thead th .rsz:hover{background:var(--accent-blue); opacity:.5}
+  /* dimensão (campanha/conjunto/anúncio) NUNCA quebra linha: a largura padrão já
+     é calculada para caber o nome inteiro (autoDimWidth); se o usuário encolher a
+     coluna manualmente, corta com reticências (nunca quebra) — redimensione ou
+     dê 2 cliques na borda p/ auto-ajustar (como Sheets/Looker). */
+  table.dt th.dim, table.dt td.dim{text-align:left; min-width:0}
+  table.dt td{text-align:right; font-variant-numeric:tabular-nums}
+  table.dt td.dim{font-weight:500}
+  table.dt thead th.sorted-asc::after{content:" ▲"; font-size:9px}
+  table.dt thead th.sorted-desc::after{content:" ▼"; font-size:9px}
+  table.dt tbody tr{cursor:pointer}
+  table.dt tbody tr:hover{background:var(--accent-blue-light)}
+  table.dt tbody tr.sel{background:var(--selected)}
+  table.dt tfoot td{position:sticky; bottom:0; background:var(--tfoot); font-weight:700; border-top:2px solid var(--border); text-align:right}
+  table.dt tfoot td.dim{text-align:left}
+  /* Mar01: tabelas diárias com dados centralizados (a dimensão/Dia continua à esquerda) */
+  table.dt.dt-center thead th, table.dt.dt-center td, table.dt.dt-center tfoot td{text-align:center}
+  table.dt.dt-center th.dim, table.dt.dt-center td.dim{text-align:left}
+  /* Tabelas "fit": cabem 100% na largura (SEM scroll lateral); colunas numéricas
+     uniformes, dimensão quebra linha. Mais densas para caber muitas colunas. */
+  table.dt.dt-fit{width:100%; table-layout:fixed}
+  table.dt.dt-fit th, table.dt.dt-fit td{padding:6px 5px; font-size:11px}
+  table.dt.dt-fit td{overflow:hidden; text-overflow:ellipsis}
+  table.dt.dt-fit td.dim{white-space:normal; word-break:break-word}
+  /* cabeçalho denso: fonte menor, sem espaçamento e podendo quebrar (não corta o nome) */
+  table.dt.dt-fit thead th{font-size:10px; letter-spacing:0; white-space:normal; line-height:1.12; padding:6px 4px; vertical-align:bottom}
+  table.dt.dt-fit thead th .rsz{display:none}   /* sem redimensionar quando é fit-to-width */
+  /* Donut de taxa de qualificação (Mar02) com rótulo central */
+  .donut-wrap{position:relative; height:190px}
+  .donut-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none}
+  .donut-center .dc-val{font-size:24px; font-weight:800; line-height:1}
+  .donut-center .dc-lbl{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-top:2px}
+  .tag-q{color:var(--good); font-weight:700}
+  .pair-chart{border-top:1px solid var(--border); padding:8px 10px 10px; display:flex; flex-direction:column; gap:6px}
+  .pair-chart .pc-title{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; padding:0 4px; flex:0 0 auto}
+  .pc-canvas-wrap{position:relative; height:150px; flex:0 0 auto}
+  .pc-canvas-wrap canvas{width:100% !important; height:100% !important}
+  /* legenda customizada dos gráficos de Campanha/Conjunto/Anúncio: substitui a
+     legenda nativa do Chart.js (que quebrava/truncava nomes longos). Uma linha
+     por membro — quadrado da cor · nome COMPLETO (sem cortar) · CPMQL — clicável
+     (filtra a tabela/gráfico igual clicar na linha da tabela). Rola dentro de si
+     mesma (vertical se houver muitos membros; horizontal se um nome for maior
+     que a largura do painel) — nunca a página. */
+  .chart-legend{max-height:150px; overflow:auto; font-size:11.5px; border-top:1px solid var(--border); padding-top:6px}
+  .chart-legend .cl-row{display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:6px;
+    cursor:pointer; white-space:nowrap}
+  .chart-legend .cl-row:hover{background:var(--accent-blue-light)}
+  .chart-legend .cl-row.sel{background:var(--selected); font-weight:700}
+  .chart-legend .cl-swatch{width:10px; height:10px; border-radius:2px; flex:0 0 auto}
+  .chart-legend .cl-name{color:var(--ink); white-space:nowrap}
+  .chart-legend .cl-val{padding-left:14px; color:var(--muted); font-variant-numeric:tabular-nums; flex:0 0 auto; font-size:10.5px; white-space:nowrap}
+
+  .note{font-size:11.5px; color:var(--muted); margin-top:10px}
+  .foot{margin-top:26px; font-size:11.5px; color:var(--muted); border-top:1px solid var(--border); padding-top:12px}
+
+  @media(max-width:900px){
+    .sidebar{transform:translateX(-100%); transition:transform .2s; z-index:50}
+    #navToggle:checked ~ .sidebar{transform:none}
+    #navToggle:checked ~ .nav-overlay{display:block}
+    .nav-overlay{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:45}
+    .main-area{margin-left:0; min-width:0; width:100%}
+    label.ham{display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:1px solid var(--border); border-radius:9px; cursor:pointer; background:var(--surface); flex:0 0 auto}
+  }
+
+  /* ---------- Telas pequenas: reduz espaçamentos/fontes p/ tudo caber sem zoom ---------- */
+  @media(max-width:640px){
+    .page-content{padding:12px 12px 40px}
+    .topbar{padding:8px 12px; gap:8px}
+    .topbar .sep{display:none}
+    .topbar .updated{display:none}
+    .topbar .ptitle{font-size:14px}
+    .btn{padding:7px 9px; font-size:11.5px}
+    .toggle-label{font-size:11.5px}
+    .kpis.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .step{padding:10px 12px}
+    .step .secs{flex-wrap:wrap; justify-content:flex-start; row-gap:6px}
+    .chart-box{height:210px}
+    .chart-sm{height:170px}
+    .tbl-normal{max-height:220px}
+  }
+
+  /* ============================ ABA RELATÓRIO ============================ */
+  /* cabeçalho do relatório */
+  .rel-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:6px}
+  .rel-title{font-size:20px; font-weight:800; margin:0}
+  .rel-title span{color:var(--accent-blue)}
+  .rel-sub{font-size:12.5px; color:var(--muted); margin:2px 0 0}
+  .rel-legend{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .rel-legend-lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
+  .rel-chip{font-size:11px; font-weight:600; padding:3px 9px; border-radius:999px; border:1px solid var(--border)}
+  .rel-chip.c-green{color:var(--good); background:color-mix(in srgb,var(--good) 12%,transparent)}
+  .rel-chip.c-blue{color:var(--accent-blue); background:color-mix(in srgb,var(--accent-blue) 12%,transparent)}
+  .rel-chip.c-yellow{color:var(--yellow); background:color-mix(in srgb,var(--yellow) 16%,transparent)}
+  .rel-chip.c-red{color:var(--bad); background:color-mix(in srgb,var(--bad) 12%,transparent)}
+
+  /* painel de Metas & parâmetros (editável) */
+  .rel-metas{margin-bottom:14px}
+  .rel-metas-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px}
+  .rel-metas-head .hint{font-size:12px; color:var(--muted); font-weight:400}
+  .rel-metas-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+  @media(max-width:760px){.rel-metas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .rel-meta{display:flex; flex-direction:column; gap:5px}
+  .rel-meta span{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; font-weight:600}
+  .rel-meta input{width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:9px; background:var(--bg); color:var(--ink); font-size:14px; font-variant-numeric:tabular-nums}
+  .rel-meta input:focus{outline:none; border-color:var(--accent-blue); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent-blue) 22%,transparent)}
+  .rel-metas .note{margin-top:12px; margin-bottom:0}
+  /* célula com código de cor vs meta (CPMQL/CAC) nas tabelas de anúncio */
+  table.dt.rel-adt td.mc-green{background:color-mix(in srgb,var(--good) 15%,transparent); color:var(--good); font-weight:700}
+  table.dt.rel-adt td.mc-yellow{background:color-mix(in srgb,var(--yellow) 18%,transparent); color:var(--yellow); font-weight:700}
+  table.dt.rel-adt td.mc-red{background:color-mix(in srgb,var(--bad) 15%,transparent); color:var(--bad); font-weight:700}
+  /* chips de legenda de cor na nota do painel de metas */
+  .mc-lg{display:inline-block; font-weight:700; padding:0 6px; border-radius:6px; margin:0 1px}
+  .mc-lg.mc-green{color:var(--good); background:color-mix(in srgb,var(--good) 15%,transparent)}
+  .mc-lg.mc-yellow{color:var(--yellow); background:color-mix(in srgb,var(--yellow) 18%,transparent)}
+  .mc-lg.mc-red{color:var(--bad); background:color-mix(in srgb,var(--bad) 15%,transparent)}
+
+  /* Colunas STICKY (dim/gasto à esquerda, link/prévia à direita): tabela Top
+     Anúncios (Relatório) e tabelas hierárquicas Campanha/Conjunto/Anúncio
+     (Captura Meta Ads) usam o MESMO mecanismo — 1 única <table>, colunas
+     marcadas cfg.cols[i].stk==='l'|'r' em app.js recebem position:sticky com
+     left/right calculado em JS (soma das larguras das colunas sticky
+     anteriores — ver stkOffsets em renderTable). Só 1 container de scroll
+     nativo (a própria tabela/.tbl-wrap): sem sincronizar múltiplas tabelas
+     via JS, então nada desalinha durante o scroll. .stk-edge marca a última
+     coluna de cada lado (fronteira com o miolo que rola) — só ela leva borda. */
+  table.dt .stk-l, table.dt .stk-r{position:sticky; z-index:1; background:var(--surface)}
+  table.dt thead .stk-l, table.dt thead .stk-r{z-index:3; background:var(--thead)}
+  table.dt tfoot .stk-l, table.dt tfoot .stk-r{position:sticky; z-index:1; background:var(--tfoot)}
+  table.dt .stk-l.stk-edge{border-right:1px solid var(--border)}
+  table.dt .stk-r.stk-edge{border-left:1px solid var(--border)}
+  /* sticky cells têm background próprio (acima) p/ cobrir o conteúdo que rola por
+     baixo — isso também cobre o hover/seleção da linha, que é pintado no <tr>.
+     Repete a cor aqui em cima das células sticky p/ a linha parecer contínua. */
+  table.dt tbody tr:hover .stk-l, table.dt tbody tr:hover .stk-r{background:var(--accent-blue-light)}
+  table.dt tbody tr.sel .stk-l, table.dt tbody tr.sel .stk-r{background:var(--selected)}
+
+  table.dt.rel-adt tbody tr{cursor:default}
+  .rel-adlink{font-size:12px; font-weight:600; color:var(--accent-blue); text-decoration:none; white-space:nowrap}
+  .rel-adlink:hover{text-decoration:underline}
+  .rel-adlink.off{color:var(--muted); font-weight:400}
+
+  /* badge Ativo/Pausado (Ad Status do Meta Ads) e ícone de Prévia (tabela
+     "Anúncios" — Captura Meta Ads) */
+  .ad-status{display:inline-block; font-size:10.5px; font-weight:600; padding:2px 9px; border-radius:999px; white-space:nowrap}
+  .ad-status.on{color:var(--good); background:color-mix(in srgb,var(--good) 14%,transparent)}
+  .ad-status.off{color:var(--muted); background:color-mix(in srgb,var(--muted) 16%,transparent)}
+  .ad-preview{font-size:15px; text-decoration:none; line-height:1}
+  .ad-preview.off{color:var(--muted); font-size:12px}
+
+  /* briefing do gestor */
+  .rel-brief{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 22px; line-height:1.6; font-size:13.5px}
+  .rel-brief h3{font-size:14px; margin:18px 0 8px; color:var(--accent-blue); text-transform:uppercase; letter-spacing:.04em}
+  .rel-brief h3:first-child{margin-top:0}
+  .rel-brief p{margin:0 0 10px}
+  .rel-brief ul{margin:0 0 12px; padding-left:20px}
+  .rel-brief li{margin:0 0 6px}
+  .rel-brief b{color:var(--ink)}
+  .rel-brief .tag{display:inline-block; font-size:11px; font-weight:700; padding:1px 8px; border-radius:999px; margin-right:6px}
+  .rel-brief .tag.escala{color:var(--good); background:color-mix(in srgb,var(--good) 14%,transparent)}
+  .rel-brief .tag.otimiza{color:var(--accent-blue); background:color-mix(in srgb,var(--accent-blue) 14%,transparent)}
+  .rel-brief .tag.corte{color:var(--bad); background:color-mix(in srgb,var(--bad) 14%,transparent)}
+  .rel-brief .tag.observar{color:var(--yellow); background:color-mix(in srgb,var(--yellow) 16%,transparent)}
+  .rel-brief-empty{color:var(--muted); font-size:13px}
+  .rel-brief h4{font-size:12.5px; margin:14px 0 6px; color:var(--muted); text-transform:uppercase; letter-spacing:.03em}
+  .rel-brief h4:first-child{margin-top:0}
+
+  /* ---- Quadrantes (2x2) ---- */
+  .rel-quad-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px}
+  .rel-quad-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; min-width:0}
+  .rel-quad-card>h4{margin:0 0 10px; font-size:13px; color:var(--accent-blue); text-transform:uppercase; letter-spacing:.04em}
+  .rel-quad-card .rel-quad-body{font-size:13.5px; line-height:1.6}
+  @media (max-width: 980px){ .rel-quad-grid{grid-template-columns:1fr} }
+
+  /* ---- Nota de saúde do funil ---- */
+  .rel-health{border-radius:14px; padding:14px 20px; margin-bottom:14px; border:1px solid var(--border)}
+  .rh-top{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  .rh-nota{font-size:26px; font-weight:800}
+  .rh-classe{font-size:15px; font-weight:700}
+  .rh-prov{font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:color-mix(in srgb,var(--yellow) 18%,transparent); color:var(--yellow)}
+  .rh-motivo{margin:6px 0 0; font-size:12.5px; color:var(--muted)}
+  .rh-subs{margin-top:8px; display:flex; flex-wrap:wrap; gap:6px 14px}
+  .rh-sub{font-size:11.5px; color:var(--muted); text-transform:capitalize}
+  .rel-health.rh-excelente{background:color-mix(in srgb,var(--good) 10%,var(--surface)); border-color:color-mix(in srgb,var(--good) 35%,var(--border))}
+  .rel-health.rh-excelente .rh-nota,.rel-health.rh-excelente .rh-classe{color:var(--good)}
+  .rel-health.rh-saudavel{background:color-mix(in srgb,var(--good) 6%,var(--surface))}
+  .rel-health.rh-saudavel .rh-nota,.rel-health.rh-saudavel .rh-classe{color:var(--good)}
+  .rel-health.rh-atencao{background:color-mix(in srgb,var(--yellow) 8%,var(--surface)); border-color:color-mix(in srgb,var(--yellow) 35%,var(--border))}
+  .rel-health.rh-atencao .rh-nota,.rel-health.rh-atencao .rh-classe{color:var(--yellow)}
+  .rel-health.rh-critico,.rel-health.rh-critico-grave{background:color-mix(in srgb,var(--bad) 8%,var(--surface)); border-color:color-mix(in srgb,var(--bad) 35%,var(--border))}
+  .rel-health.rh-critico .rh-nota,.rel-health.rh-critico .rh-classe,
+  .rel-health.rh-critico-grave .rh-nota,.rel-health.rh-critico-grave .rh-classe{color:var(--bad)}
+
+  /* ---- Bloco WhatsApp ---- */
+  .rel-wa{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 20px; margin-bottom:16px}
+  .rel-wa-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:13px}
+  .rel-wa-copy{font-size:12px; font-weight:700; padding:5px 12px; border-radius:8px; border:1px solid var(--border); background:var(--accent-blue); color:#fff; cursor:pointer}
+  .rel-wa-copy:hover{opacity:.9}
+  .rel-wa-box{white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.55; margin:0; user-select:all; color:var(--ink)}
+
+  /* ---- Sala | Giaco: 2 funis (Sala FORM7 · Café) no mesmo layout ---- */
+  body[data-funnel="sala"] .fn-cafe, body[data-funnel="cafe"] .fn-sala{display:none !important}
+  .sidebar .nav-item{text-decoration:none}
+  .sidebar .sec .sec-badge{opacity:1}
+  .sidebar .nav-item.ext{font-size:12.5px; color:#9ea1b3}
+  .sidebar .nav-item.ext small{display:block; font-size:10.5px; opacity:.6}
+</style>
 </head>
-<body>
+<body data-funnel="sala">
 <div id="app">
   <input type="checkbox" id="navToggle">
   <label class="nav-overlay" for="navToggle"></label>
   <aside class="sidebar">
-    <div class="logo"><div class="logo-main">Giaco</div><div class="logo-sub">A Sala do Conselho</div></div>
-    <div class="sec">Dashboards</div>
-    <nav class="tabs main" id="mainTabs">
-      <button class="tab nav-item active" data-tab="geral"><span class="ic">◱</span><span class="nv">Geral <small>todos da dash</small></span></button>
-      <button class="tab nav-item" data-tab="f7"><span class="ic">◨</span><span class="nv">FORM7 <small>captação · form ABI</small></span></button>
-      <button class="tab nav-item" data-tab="mtr"><span class="ic">◧</span><span class="nv">MTR <small>captação · perfil</small></span></button>
-      <button class="tab nav-item" data-tab="cafe"><span class="ic">☕</span><span class="nv">Café <small>captação · Meta MCP</small></span></button>
-      <button class="tab nav-item" data-tab="imersao"><span class="ic">◩</span><span class="nv">Imersão <small>vendas · Meta MCP</small></span></button>
-      <button class="tab nav-item" data-tab="aquecimento"><span class="ic">◎</span><span class="nv">Aquecimento <small>alcance · Meta MCP</small></span></button>
-      <button class="tab nav-item" data-tab="seguidores"><span class="ic">◉</span><span class="nv">Seguidores <small>perfil · Meta MCP</small></span></button>
-    </nav>
-    <div class="foot">Somente leitura · planilhas atualizam ~30 min<br>Meta MCP: atualização manual</div>
+    <div class="logo"><div class="logo-main">Giaco</div><div class="logo-sub" id="logoSub">A Sala do Conselho · FORM7</div></div>
+    <div class="sec">Sala do Conselho · FORM7</div>
+    <div class="nav-item active" data-funnel="sala" data-page="geral"><span class="ic">◱</span> Visão Geral</div>
+    <div class="nav-item" data-funnel="sala" data-page="meta"><span class="ic">◨</span> Meta Ads</div>
+    <div class="nav-item" data-funnel="sala" data-page="rel"><span class="ic">▤</span> Insights de IA</div>
+    <div class="sec">Café</div>
+    <div class="nav-item" data-funnel="cafe" data-page="geral"><span class="ic">◱</span> Visão Geral</div>
+    <div class="nav-item" data-funnel="cafe" data-page="meta"><span class="ic">◨</span> Meta Ads</div>
+    <div class="nav-item" data-funnel="cafe" data-page="rel"><span class="ic">▤</span> Insights de IA</div>
+    <div class="sec">Outros funis</div>
+    <a class="nav-item ext" href="outros.html"><span class="ic">↗</span><span>Visão anterior<small>MTR · Imersão · Aquecimento · Seguidores</small></span></a>
+    <div class="foot"><span class="fn-sala">Sala: planilhas · atualiza ~30 min</span><span class="fn-cafe">Café: Meta MCP · atualização manual</span><br><span id="buildFoot"></span></div>
   </aside>
 
   <div class="main-area">
     <div class="topbar">
       <label class="ham" for="navToggle" title="Menu">☰</label>
-      <div class="ptitle" id="ptitle">Geral</div>
+      <div class="ptitle" id="ptitle">Visão Geral</div>
       <div class="sep"></div>
+      <div class="period-picker" id="periodPicker">
+        <button class="btn period-btn" id="periodBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="period-ic">🗓</span>
+          <span class="period-label" id="periodBtnLabel">Selecionar período</span>
+          <span class="period-caret">▾</span>
+        </button>
+        <div class="period-pop" id="periodPop" hidden>
+          <div class="pp-body">
+            <div class="pp-presets" id="ppPresets"></div>
+            <div class="pp-cals">
+              <div class="pp-cal" id="ppCalFrom"></div>
+              <div class="pp-cal" id="ppCalTo"></div>
+            </div>
+          </div>
+          <div class="pp-foot">
+            <div class="pp-range" id="ppRange"></div>
+            <div class="pp-actions">
+              <button class="btn" id="ppCancel">Cancelar</button>
+              <button class="btn primary" id="ppApply">Aplicar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn" id="clearBtn">Remover Filtros</button>
       <button class="btn" id="themeBtn" title="Alternar tema claro/escuro">◐ Tema</button>
+      <div class="sep"></div>
+      <div class="tax-toggle on" id="taxToggle" title="Aplica o imposto de mídia paga (13,85%) sobre o gasto do Meta Ads e todos os custos derivados"><div class="toggle-track"><div class="toggle-thumb"></div></div><span class="toggle-label">Imposto Meta</span></div>
       <div class="spacer"></div>
-      <div class="updated">Atualizado <b id="updated">—</b><br><span class="live">● ao vivo</span> · imposto Meta ×<b id="taxf">1,1385</b></div>
+      <div class="updated" id="updated"></div>
+      <button class="btn primary" id="refreshBtn"><span class="spin">↻</span> Atualizar Dados</button>
     </div>
 
     <div class="page-content">
-      <section class="funnel-tab" id="tab-geral"></section>
-      <section class="funnel-tab hidden" id="tab-f7"></section>
-      <section class="funnel-tab hidden" id="tab-mtr"></section>
-      <section class="funnel-tab hidden" id="tab-cafe"></section>
-      <section class="funnel-tab hidden" id="tab-imersao"></section>
-      <section class="funnel-tab hidden" id="tab-aquecimento"></section>
-      <section class="funnel-tab hidden" id="tab-seguidores"></section>
-      <footer class="foot-note">Sala | Giaco · painel de performance · dados agregados, somente leitura · imposto Meta incluso no investimento e nas métricas</footer>
+      <!-- ===================== PÁGINA 1: VISÃO GERAL ===================== -->
+      <div class="page active" id="page-geral">
+        <h2 class="sec-title">Funil de leads &amp; evolução diária</h2>
+        <div class="grid funnel-grid">
+          <div class="card"><div class="funnel" id="geralFunnel"></div>
+            <p class="note fn-sala">Formulário <b>nativo do Meta</b> (Lead Ad): não há landing page, por isso o funil passa por <b>Alcance</b> (Frequência = Impressões ÷ Alcance) e a conversão é <b>ConvForm = Leads ÷ Cliques</b>. Entram os leads da planilha <b>SDC‑FORM7</b> (testes da agência e do Meta descartados).</p>
+            <p class="note fn-cafe">Funil <b>Café</b> puxado <b>via MCP do Meta</b> (conta CA 01 · Giacobelli), 2 campanhas: <b>Teste inicial</b> (leads no <b>site</b> → conversão = Leads ÷ LPV) e <b>Teste lead ads</b> (formulário <b>nativo</b> → conversão = Leads ÷ Cliques). Leads = contagem do Meta por anúncio/dia.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-chart"><h3>Evolução diária</h3><p class="hint">Leads (barras) · Gasto (linha vermelha) · CPL (linha)</p><div class="chart-box"><canvas id="gCombo"></canvas></div></div>
+            <div class="tbl-wrap tbl-normal"><table class="dt" id="gDaily"></table></div>
+            <p class="note" style="padding:10px 15px 12px">Considera <b>todos os leads válidos</b> e o gasto total do Meta Ads. Heatmap por coluna (Gasto · Leads) · último dia no topo · clique numa data para filtrar (Ctrl = várias). Valores em R$.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-title">KPIs secundários</h2>
+        <div class="kpis n2" id="geralKpis2"></div>
+
+        <h2 class="sec-title">Distribuição de leads</h2>
+        <div class="row4">
+          <div class="card"><h3>Leads por conjunto</h3><p class="hint">Top 10 · Ad Set</p><div class="chart-box chart-sm"><canvas id="gAdset"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por perfil profissional</h3><h3 class="fn-cafe">Leads por campanha</h3><p class="hint"><span class="fn-sala">Resposta do formulário</span><span class="fn-cafe">Teste inicial (site) × Teste lead ads (form)</span></p><div class="chart-box chart-sm"><canvas id="gPerfil"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por plataforma</h3><h3 class="fn-cafe">Leads por dia da semana</h3><p class="hint"><span class="fn-sala">Instagram / Facebook</span><span class="fn-cafe">Dom → Sáb</span></p><div class="chart-box chart-sm"><canvas id="gPlat"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por área de atuação</h3><h3 class="fn-cafe">Leads por anúncio</h3><p class="hint"><span class="fn-sala">Top respostas</span><span class="fn-cafe">Top 10 · Ad Name</span></p><div class="chart-box chart-sm"><canvas id="gArea"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- ===================== PÁGINA 2: META ADS ===================== -->
+      <div class="page" id="page-meta">
+        <h2 class="sec-title">Funil de tráfego pago (Meta Ads) &amp; combinação diária</h2>
+        <div class="grid funnel-grid">
+          <div class="card"><div class="funnel" id="metaFunnel"></div>
+            <p class="note"><b>Alcance</b> e <b>Impressões</b> vêm <span class="fn-sala">da aba Queries ‑ FORM7</span><span class="fn-cafe">do Meta (MCP, anúncio × dia)</span>; o Alcance é a soma das linhas diárias por anúncio (o Meta não deduplica entre dias/anúncios), então a <b>Frequência</b> aqui é uma média aproximada. Casamento leads × mídia exato por <b>Campanha · Conjunto · Anúncio</b>.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-chart"><h3>Combinação diária</h3><p class="hint">Leads (barras) · Gasto (linha vermelha) · CPL (linha)</p><div class="chart-box"><canvas id="mCombo"></canvas></div></div>
+            <div class="tbl-wrap tbl-normal"><table class="dt" id="tDaily"></table></div>
+            <p class="note" style="padding:10px 15px 12px">Fonte: <span class="fn-sala">cruzamento Meta‑Ads × planilha de leads</span><span class="fn-cafe">Meta Ads via MCP (gasto, mídia e leads)</span>. Heatmap por coluna (Gasto · Leads) · último dia no topo · clique numa data para filtrar (Ctrl = várias). Valores em R$.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-title">Indicadores por dia</h2>
+        <div class="ind-grid">
+          <div class="card"><h3>CPM e CTR por dia</h3><p class="hint">CPM (esq.) · CTR (%, dir.)</p><div class="chart-box"><canvas id="mIndCpmCtr"></canvas></div></div>
+          <div class="card"><h3><span class="conv-lbl">ConvForm</span> e CPC por dia</h3><p class="hint"><span class="fn-sala">ConvForm = Leads/Cliques</span><span class="fn-cafe">Conversão = Leads/LPV (site) + Leads/Cliques (form)</span> (%, esq.) · CPC (dir.)</p><div class="chart-box"><canvas id="mIndConv"></canvas></div></div>
+          <div class="card"><h3>CPL e Frequência por dia</h3><p class="hint">CPL (esq.) · Frequência = Impressões/Alcance (dir.)</p><div class="chart-box"><canvas id="mIndCpl"></canvas></div></div>
+        </div>
+
+        <h2 class="sec-title">Anúncios · leads · conversão · CPL</h2>
+        <div class="trio">
+          <div class="card"><h3>Leads por anúncio</h3><p class="hint">Top 10 · Ad Name</p><div class="chart-box chart-sm"><canvas id="mLeadAd"></canvas></div></div>
+          <div class="card"><h3><span class="fn-sala">Conversão do formulário</span><span class="fn-cafe">Conversão (site + formulário)</span></h3><p class="hint"><span class="fn-sala">Verde = clique que virou lead · cinza = não converteu</span><span class="fn-cafe">Verde = virou lead · cinza = não converteu (base: LPV no site, cliques no form)</span></p><div class="donut-wrap"><canvas id="mConvDonut"></canvas><div class="donut-center"><div class="dc-val" id="mConvPct">-</div><div class="dc-lbl conv-lbl">ConvForm</div></div></div></div>
+          <div class="card" style="padding:0"><div style="padding:14px 15px 4px"><h3>Compilado dos Anúncios</h3><p class="hint" style="margin:0">Menor CPL no topo · só anúncios com gasto e lead</p></div><div class="tbl-wrap" style="max-height:214px;padding:0 0 10px"><table class="dt" id="mTopCpl"></table></div></div>
+        </div>
+
+        <h2 class="sec-title">Hierarquia · Campanha → Conjunto → Anúncio</h2>
+        <div class="table-chart-pair">
+          <div class="thead-title">Campanhas</div>
+          <div class="tbl-wrap tbl-normal"><table class="dt" id="tCamp"></table></div>
+          <div class="pair-chart">
+            <div class="pc-title">Custo por lead, por campanha, por dia · clique numa linha ou na legenda para filtrar</div>
+            <div class="pc-canvas-wrap"><canvas id="chCamp"></canvas></div>
+            <div class="chart-legend" id="chCampLegend"></div>
+          </div>
+        </div>
+        <div class="table-chart-pair">
+          <div class="thead-title">Conjuntos (Ad Sets)</div>
+          <div class="tbl-wrap tbl-normal"><table class="dt" id="tAdset"></table></div>
+          <div class="pair-chart">
+            <div class="pc-title">Custo por lead, por conjunto, por dia · clique numa linha ou na legenda para filtrar</div>
+            <div class="pc-canvas-wrap"><canvas id="chAdset"></canvas></div>
+            <div class="chart-legend" id="chAdsetLegend"></div>
+          </div>
+        </div>
+        <div class="table-chart-pair">
+          <div class="thead-title">Anúncios</div>
+          <div class="tbl-wrap tbl-double"><table class="dt" id="tAd"></table></div>
+          <div class="pair-chart">
+            <div class="pc-title">Custo por lead, por anúncio, por dia · clique numa linha ou na legenda para filtrar</div>
+            <div class="pc-canvas-wrap"><canvas id="chAd"></canvas></div>
+            <div class="chart-legend" id="chAdLegend"></div>
+          </div>
+        </div>
+
+        <h2 class="sec-title">Leads do período <span class="pill q" id="qCount"></span></h2>
+        <div class="card" style="padding:0">
+          <div class="tbl-wrap" style="max-height:360px"><table class="dt" id="tLeads"></table></div>
+          <p class="note fn-sala" style="padding:10px 15px">Nome abreviado, e‑mail e telefone <b>mascarados</b> (página pública). A lista completa fica só na planilha.</p>
+          <p class="note fn-cafe" style="padding:10px 15px">Café: o Meta (MCP) entrega a <b>contagem</b> de leads por anúncio/dia, sem nome/e‑mail/telefone — a lista mostra 1 linha por lead com data, campanha, conjunto e anúncio.</p>
+        </div>
+      </div>
+
+      <!-- ===================== PÁGINA 3: INSIGHTS DE IA ===================== -->
+      <div class="page" id="page-rel">
+        <div class="rel-head">
+          <div>
+            <h2 class="rel-title">Relatório · <span id="relPeriodName">Período</span></h2>
+            <p class="rel-sub" id="relPeriodRange"></p>
+          </div>
+          <div class="rel-legend">
+            <span class="rel-legend-lbl">Status do anúncio:</span>
+            <span class="rel-chip c-green">Escalar</span>
+            <span class="rel-chip c-blue">Manter</span>
+            <span class="rel-chip c-yellow">Observar</span>
+            <span class="rel-chip c-red">Cortar</span>
+          </div>
+        </div>
+
+        <!-- ---- Metas & parâmetros (editável) — ajusta cores e status ao vivo ---- -->
+        <div class="rel-metas card">
+          <div class="rel-metas-head">
+            <div><b>Metas &amp; parâmetros da conta</b> <span class="hint">preencha a meta → a coluna CPL da tabela de anúncios e o status (Escalar/Manter/Cortar/Observar) se ajustam na hora (fica salvo neste navegador).</span></div>
+            <button class="btn" id="relMetasReset" type="button">Restaurar padrão</button>
+          </div>
+          <div class="rel-metas-grid">
+            <label class="rel-meta"><span>Meta CPL (R$)</span><input type="number" id="metaCpl" min="0" step="1" inputmode="decimal" placeholder="não definida"></label>
+            <label class="rel-meta"><span>Volume mín. amostral (leads)</span><input type="number" id="metaVolMin" min="1" step="1"></label>
+            <label class="rel-meta"><span>N dias p/ corte</span><input type="number" id="metaNdias" min="1" step="1"></label>
+          </div>
+          <p class="note" id="relMetasNote"></p>
+        </div>
+
+        <!-- ---- espelho da Visão Geral (mesmos dados/gráficos, IDs próprios) ---- -->
+        <h2 class="sec-title">Funil de leads &amp; evolução diária</h2>
+        <div class="grid funnel-grid">
+          <div class="card"><div class="funnel" id="relFunnel"></div>
+            <p class="note"><span class="fn-sala">Formulário <b>nativo do Meta</b> (Lead Ad): sem landing page — o funil passa por <b>Alcance</b> e a conversão é <b>ConvForm = Leads ÷ Cliques</b>.</span><span class="fn-cafe">Café: site (Leads ÷ LPV) + formulário nativo (Leads ÷ Cliques), dados do Meta via MCP.</span> Esta dash vai até o <b>Lead</b> (sem etapas de qualificação, agendamento ou venda).</p>
+          </div>
+          <div class="panel">
+            <div class="panel-chart"><h3>Evolução diária</h3><p class="hint">Leads (barras) · Gasto (linha vermelha) · CPL (linha)</p><div class="chart-box"><canvas id="rCombo"></canvas></div></div>
+            <div class="tbl-wrap tbl-normal"><table class="dt" id="rDaily"></table></div>
+            <p class="note" style="padding:10px 15px 12px">Considera <b>todos os leads válidos</b> e o gasto total do Meta Ads. Heatmap por coluna (Gasto · Leads) · último dia no topo · clique numa data para filtrar (Ctrl = várias). Valores em R$.</p>
+          </div>
+        </div>
+
+        <h2 class="sec-title">KPIs secundários</h2>
+        <div class="kpis n2" id="relKpis2"></div>
+
+        <h2 class="sec-title">Distribuição de leads</h2>
+        <div class="row4">
+          <div class="card"><h3>Leads por conjunto</h3><p class="hint">Top 10 · Ad Set</p><div class="chart-box chart-sm"><canvas id="rAdset"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por perfil profissional</h3><h3 class="fn-cafe">Leads por campanha</h3><p class="hint"><span class="fn-sala">Resposta do formulário</span><span class="fn-cafe">Teste inicial (site) × Teste lead ads (form)</span></p><div class="chart-box chart-sm"><canvas id="rPerfil"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por plataforma</h3><h3 class="fn-cafe">Leads por dia da semana</h3><p class="hint"><span class="fn-sala">Instagram / Facebook</span><span class="fn-cafe">Dom → Sáb</span></p><div class="chart-box chart-sm"><canvas id="rPlat"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por área de atuação</h3><h3 class="fn-cafe">Leads por anúncio</h3><p class="hint"><span class="fn-sala">Top respostas</span><span class="fn-cafe">Top 10 · Ad Name</span></p><div class="chart-box chart-sm"><canvas id="rArea"></canvas></div></div>
+        </div>
+
+        <!-- ---- Top Anúncios ---- -->
+        <h2 class="sec-title">Top Anúncios <span class="pill q" id="relTopCount"></span></h2>
+        <div class="card" style="padding:0">
+          <div class="tbl-wrap"><table class="dt rel-adt" id="relTop"></table></div>
+          <p class="note" style="padding:10px 15px">Ranqueados por <b>volume de leads</b> e, no empate, menor <b>CPL</b> — anúncios com amostra relevante primeiro. Status vs. meta de CPL: <b>Escalar</b> (dentro da meta) · <b>Manter</b> (até +30% ou meta não definida) · <b>Cortar</b> (acima do teto) · <b>Observar</b> (sem amostra relevante ainda: gasto mínimo e volume mínimo de leads do painel). Rolagem lateral dentro da tabela.</p>
+        </div>
+
+
+        <h2 class="sec-title">Insights de Tráfego</h2>
+        <div class="rel-brief" id="relBrief"></div>
+        <p class="note" id="relBriefStamp"></p>
+      </div>
+
+      <div class="foot"><span class="fn-sala">Sala: atualizado automaticamente a cada ~30 min via GitHub Actions + cron‑job.org. Somente leitura das planilhas.</span><span class="fn-cafe">Café: dados do Meta Ads via MCP (conta CA 01 · Giacobelli), atualizados manualmente.</span> <span id="buildFoot2"></span></div>
     </div>
   </div>
 </div>
 
-<script src="data.js?t=20261207a"></script>
-<script src="data-imersao.js?t=20261207a"></script>
-<script src="data-mcp.js?t=20261207a"></script>
-<script src="data-cafe.js?t=20261207a"></script>
-<script src="app.js?t=20261207a"></script>
+
+<script src="data-sala.js?t=20261207b"></script>
+<script src="data-cafe.js?t=20261207b"></script>
+<script src="dash.js?t=20261207b"></script>
 </body>
 </html>

@@ -36,6 +36,21 @@ foreach($c in $CAMPS){
 $gen=(Get-Date).ToString('dd/MM/yyyy HH:mm')
 $obj=[pscustomobject]@{ generatedAtBR=$gen; taxMultiplier=$TAX; account='CA 01 - Giacobelli'; dateMin=$dates[0]; dateMax=$dates[-1]; campaigns=$campOut; grain=$grain }
 $json=$obj | ConvertTo-Json -Depth 6 -Compress
-[IO.File]::WriteAllText("$root\data-cafe.js",("window.SALA_CAFE="+$json+";"),(New-Object Text.UTF8Encoding($false)))
+
+# ---- window.DASH_CAFE: mesmo formato da dash padrao SDC (gasto CRU, imposto e toggle no front) ----
+# Leads vem do Meta como CONTAGEM por anuncio x dia (MCP nao traz nome/e-mail) -> 1 registro por lead, sem dados pessoais.
+# cd = denominador da conversao: campanha de SITE = LPV (leads/LPV) · campanha de FORM nativo = cliques (leads/cliques).
+$cMeta=@(); $cLeads=@()
+foreach($r in $raw){ $c=$byId[[string]$r[1]]
+  $cdv=$(if($c.kind -eq 'lp'){[int]$r[8]}else{[int]$r[7]})
+  $cMeta += [pscustomobject]@{ d=[string]$r[0]; camp=$c.name; adset=[string]$r[2]; ad=[string]$r[3]; sp=[math]::Round([double]$r[4],2); im=[int]$r[5]; cl=[int]$r[7]; rc=[int]$r[6]; lp=[int]$r[8]; cd=$cdv }
+  for($n=0;$n -lt [int]$r[9];$n++){ $cLeads += [pscustomobject]@{ d=[string]$r[0]; src='meta'; plat=''; camp=$c.name; adset=[string]$r[2]; ad=[string]$r[3]; trk=1; perfil=''; area='' } }
+}
+$cBuild=[pscustomobject]@{ generated_at_brt=$gen; build_id=(Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss'); today=(Get-Date).ToString('yyyy-MM-dd')
+  date_min=$dates[0]; date_max=$dates[-1]; tax_factor=$TAX; client_name='Giaco'; main_product=('Caf'+[char]0x00E9+' '+[char]0x00B7+' Meta MCP')
+  sample_min_spend=100.0; sample_min_leads=3; top_ads_n=10; meta_cpl=$null; volume_min_amostral=3; n_dias_corte=5; source='mcp' }
+Remove-TypeData System.Array -ErrorAction SilentlyContinue
+$dJson=([pscustomobject]@{ build=$cBuild; leads=$cLeads; meta=$cMeta }) | ConvertTo-Json -Depth 5 -Compress
+[IO.File]::WriteAllText("$root\data-cafe.js",("window.SALA_CAFE="+$json+";`nwindow.DASH_CAFE="+$dJson+";"),(New-Object Text.UTF8Encoding($false)))
 foreach($c in $campOut){ Write-Host ("{0}: gasto c/imposto=R$ {1} | impr={2} | alcance={3} | cliques={4} | LPV={5} | leads={6}" -f $c.short,$c.totals.spend,$c.totals.impr,$c.totals.reach,$c.totals.clicks,$c.totals.lpv,$c.totals.leads) }
 Write-Host ("CAFE: {0}..{1} | linhas={2}" -f $dates[0],$dates[-1],$grain.Count)

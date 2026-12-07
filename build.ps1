@@ -79,6 +79,16 @@ function QDate($s){ $s=Norm $s
 # ISO "2026-06-18T17:02:12-05:00" -> yyyy-mm-dd
 function DateIso($s){ $s=Norm $s; if($s -match '^(\d{4})-(\d{2})-(\d{2})'){ return "$($Matches[1])-$($Matches[2])-$($Matches[3])" }; return '' }
 function IsTest($s){ return ((Deaccent $s) -match 'test lead|dummy data') }
+# ---- helpers da lista de leads (dash padrao SDC: pagina publica -> dados MASCARADOS) ----
+function Pretty($s){ $s=Norm $s; if($s -eq ''){return ''}; $s=(($s -replace '_',' ') -replace '\s+',' ').Trim().TrimEnd('.').Trim()
+  if($s.Length -eq 0){return ''}; return $s.Substring(0,1).ToUpper()+$s.Substring(1) }
+function PlatName($s){ switch((Norm $s).ToLower()){ 'ig'{'Instagram'} 'fb'{'Facebook'} 'an'{'Audience Network'} 'msg'{'Messenger'} default{''} } }
+function MaskName($s){ $s=Norm $s; if($s -eq ''){return ''}; $s=($s -split '\|')[0].Trim()
+  $w=@($s -split '\s+' | Where-Object { $_ -ne '' }); if($w.Count -eq 0){return ''}
+  $f=$w[0]; $f=$f.Substring(0,1).ToUpper()+$f.Substring(1).ToLower()
+  if($w.Count -gt 1){ $f+=' '+$w[-1].Substring(0,1).ToUpper()+'.' }; return $f }
+function MaskMail($s){ $s=Norm $s; if($s -match '^([^@]{1,2})[^@]*@(.+)$'){ return $Matches[1]+'****@'+$Matches[2] }; return '' }
+function MaskPhone($s){ $dg=(Norm $s) -replace '\D',''; if($dg.Length -ge 4){ return [string][char]0x2026+$dg.Substring($dg.Length-4) }; return '' }
 
 # ---- Leadscore (regras da aba "Lead scoring", +1 por SIM) ----------
 #   +1  Cargo de conselheiro (Consultor / Diretor Executivo-C-Level / Mentor)
@@ -134,6 +144,7 @@ function Build-Funnel($qCsv,$lCsvList,$kind){
   $campDe=@{}; foreach($c in $campSet){ $campDe[(Deaccent $c)]=$c }
   $setDe =@{}; foreach($s in $setSet ){ $setDe[(Deaccent $s)]=$s }
   $adDe  =@{}; foreach($a in $adSet  ){ $adDe[(Deaccent $a)]=$a }
+  $adKnown=@{}; foreach($a0 in $adSet){ $adKnown[$a0]=1 }   # ($adSet e $adset sao a MESMA variavel no PS -> indice proprio)
   $adToSet=@{}; foreach($r in $qd){ $c=Field $r $Q_CAMP; $a=Field $r $Q_AD; $s=Field $r $Q_SET; if($a -ne ''){ $adToSet["$c`u$a"]=$s } }
 
   # -- gasto/impressoes por dia+leaf (lado das queries) --
@@ -149,6 +160,7 @@ function Build-Funnel($qCsv,$lCsvList,$kind){
   $mPapel=@{}; $mColab=@{}; $mFat=@{}; $mMom=@{}; $mProb=@{}   # perfil MTR (sem leadscore)
   $cntMet=@{ qc=0; qn=0; qi=0; qg=0 }   # quantos leads bateram cada criterio
   $totLeads=0; $tierTot=@{A=0;B=0;C=0;D=0;E=0;NS=0}; $attributed=0
+  $leadList=New-Object System.Collections.Generic.List[object]   # FORM7: lista de leads (mascarada) p/ a dash padrao SDC
 
   # processa CADA aba de leads do funil (F5 = SDC-FORM5 retroativo + FORM6-COPY novos, somados)
   foreach($lCsv in $lCsvList){
@@ -184,6 +196,7 @@ function Build-Funnel($qCsv,$lCsvList,$kind){
      $L_CARGO=HdrLike $lh '*papel*'; $L_AREA=HdrLike $lh '*especialidade*'; $L_NIVEL=HdrLike $lh '*momento_e_interesse*'
      $L_INVEST=HdrLike $lh '*investimento*'
      $L_FCAMP=HdrLike $lh '*campaign_name*'; $L_FSET=HdrLike $lh '*adset_name*'; $L_FAD=HdrLike $lh '*ad_name*'
+     $L_PLAT=HdrLike $lh 'platform'; $L_NAME=HdrLike $lh 'full_name'
    } else {
      $isOldForm = $true
      $L_DATE=HdrLike $lh '*created_time*'; $L_NAME=HdrLike $lh '*nome*'; $L_MAIL=HdrLike $lh '*email*'; $L_TEL=HdrLike $lh '*telefone*'
@@ -229,6 +242,10 @@ function Build-Funnel($qCsv,$lCsvList,$kind){
     }
     if($kind -eq 'f7' -and $F7_DROP_SPEND -ne '' -and $camp -like "*$F7_DROP_SPEND*"){ $camp=$F7_REMAP_TO }  # leads dessa campanha vao p/ a fria
     if($camp -ne 'SEM_RASTREIO'){ $attributed++ }
+    if($kind -eq 'f7' -and $d -ne 'sem-data'){
+      $leadList.Add([pscustomobject]@{d=$d;src='meta';plat=(PlatName (Field $r $L_PLAT));camp=$camp;adset=$adset;ad=$ad
+        trk=$(if($adKnown.ContainsKey($ad)){1}else{0});perfil=(Pretty $cargo);area=(Pretty (Field $r $L_AREA));tier=$tier
+        nm=(MaskName (Field $r $L_NAME));em=(MaskMail (Field $r $L_MAIL));ph=(MaskPhone (Field $r $L_TEL))}) }
 
     if($d -ne 'sem-data'){ $o=GDay $d; $o.leads++; $o.$tier++ }
     $g=GNode $d $camp $adset $ad; $g.leads++; $g.$tier++
@@ -307,7 +324,7 @@ function Build-Funnel($qCsv,$lCsvList,$kind){
     totals=$tot; criteria=@($criteria); scoring=$fScoring; tiers=$fTiers; profileTitles=$fProfileTitles
     scoreSource=$(if($kind -eq 'f7'){'invest'}else{''})
     qualifCargo=(DistArr $distCargo); qualifArea=(DistArr $distArea); qualifNivel=(DistArr $distNivel)
-    daily=@($dailyArr); grain=@($grainArr)
+    daily=@($dailyArr); grain=@($grainArr); leadList=$leadList.ToArray()
   }
 }
 
@@ -402,6 +419,22 @@ if($MTR_MANUAL.Count -gt 0){
 $nowIso=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
 $nowBR =[System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow,'E. South America Standard Time').ToString('dd/MM/yyyy HH:mm')
 $utf8=[System.Text.UTF8Encoding]::new($false)
+
+# ---- data-sala.js: FORM7 no formato da dash padrao SDC (leads x midia, gasto CRU; o imposto e um toggle no front) ----
+$todayBR=[System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow,'E. South America Standard Time').ToString('yyyy-MM-dd')
+$sMeta=New-Object System.Collections.Generic.List[object]
+foreach($g in $f7.grain){ if($g.date -notmatch '^\d{4}-\d{2}-\d{2}$'){continue}; if([double]$g.spend -le 0 -and [int]$g.impr -le 0 -and [int]$g.clicks -le 0){continue}
+  $sMeta.Add([pscustomobject]@{d=$g.date;camp=$g.campaign;adset=$g.adset;ad=$g.ad;sp=[math]::Round([double]$g.spend/$TAX,2);im=[int]$g.impr;cl=[int]$g.clicks;rc=[int]$g.reach}) }
+$sLeads=@($f7.leadList)
+$sDates=@(@($sMeta | ForEach-Object { $_.d }) + @($sLeads | ForEach-Object { $_.d }) | Sort-Object -Unique)
+$sBuild=[pscustomobject]@{ generated_at_brt=$nowBR; build_id=(Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss'); today=$todayBR
+  date_min=$sDates[0]; date_max=$sDates[-1]; tax_factor=$TAX; client_name='Giaco'; main_product=('A Sala do Conselho '+[char]0x00B7+' FORM7')
+  sample_min_spend=100.0; sample_min_leads=3; top_ads_n=10; meta_cpl=$null; volume_min_amostral=3; n_dias_corte=5; source='planilha' }
+Remove-TypeData System.Array -ErrorAction SilentlyContinue
+$sJson=([pscustomobject]@{ build=$sBuild; leads=$sLeads; meta=$sMeta.ToArray() }) | ConvertTo-Json -Depth 5 -Compress
+[IO.File]::WriteAllText((Join-Path $root 'data-sala.js'), ("window.DASH_SALA="+$sJson+";"), [System.Text.UTF8Encoding]::new($false))
+Write-Host ("OK  data-sala.js: leads={0} linhas de midia={1} ({2}..{3})" -f $sLeads.Count,$sMeta.Count,$sDates[0],$sDates[-1])
+$f7.PSObject.Properties.Remove('leadList')   # data.js (visao antiga) nao precisa da lista
 
 $payload=[pscustomobject]@{
   generatedAt=$nowIso; generatedAtBR=$nowBR; taxMultiplier=$TAX
