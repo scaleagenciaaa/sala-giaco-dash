@@ -50,7 +50,7 @@ function trendHTML(cur, prev, higherBetter){
 /* donut reutilizável (nível de módulo) */
 function donutHTML(frac,color,cv,cl,size){ size=size||160; var sw=15,r=(size-sw)/2,cx=size/2,c=2*Math.PI*r,off=c*(1-clamp(frac));
   return '<div class="gauge" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'
-    +'<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="#edeff7" stroke-width="'+sw+'"/>'
+    +'<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" style="stroke:var(--grid)" stroke-width="'+sw+'"/>'
     +'<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 '+cx+' '+cx+')"/></svg>'
     +'<div class="gauge-num"><span class="g-val" style="color:'+color+'">'+cv+'</span><span class="g-lab" style="color:'+color+'">'+cl+'</span></div></div>'; }
 /* funde distribuições de perfil de LP + FORM5 por rótulo normalizado */
@@ -163,13 +163,13 @@ function Funnel(key, fd){
     var maxL=Math.max.apply(null,days.map(function(d){return d.leads||0;}).concat([1]));
     var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(13,gw*0.34));
     var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/>'; s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+Math.round(maxL*f)+'</text>'; });
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/>'; s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+Math.round(maxL*f)+'</text>'; });
     days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, lh=ph*dv(d.leads,maxL), qh=ph*dv((d.A+d.B),maxL);
       if(d.leads>0) s+='<rect x="'+(xc-bw-1).toFixed(1)+'" y="'+(base-lh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+lh.toFixed(1)+'" rx="1.5" fill="rgba(180,187,214,.6)"/>';
       if((d.A+d.B)>0) s+='<rect x="'+(xc+1).toFixed(1)+'" y="'+(base-qh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+qh.toFixed(1)+'" rx="1.5" fill="url(#'+key+'g1)"/>';
     });
-    s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="'+key+'g1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs>'+s.slice(s.indexOf('>')+1);
-    xticks(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="'+key+'g1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3B5BDB"/><stop offset="1" stop-color="#8AA0F0"/></linearGradient></defs>'+s.slice(s.indexOf('>')+1);
+    xticks(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRects(days,pl,gw,pt,ph)+'</svg>';
     q('chartLeads').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(180,187,214,.7)"></span>Leads</span><span><span class="dot" style="background:var(--gold)"></span>Qualificados (A+B)</span></div>';
     bindHits('chartLeads',days,tipLeads);
@@ -181,17 +181,17 @@ function Funnel(key, fd){
     var maxC=Math.max.apply(null,cpls.filter(function(x){return x!=null;}).concat([1]));
     var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(15,gw*0.55));
     var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/>';
-      s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+Math.round(maxS*f)+'</text>';
-      s+='<text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#f59e0b" font-size="9">'+Math.round(maxC*f)+'</text>'; });
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/>';
+      s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+Math.round(maxS*f)+'</text>';
+      s+='<text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#E8A400" font-size="9">'+Math.round(maxC*f)+'</text>'; });
     days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, sh=ph*dv(d.spend,maxS);
-      if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(91,91,214,.3)"/>'; });
+      if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(227,73,72,.38)"/>'; });
     var pts=[]; days.forEach(function(d,i){ if(cpls[i]!=null){ var xc=pl+gw*i+gw/2, y=base-ph*dv(cpls[i],maxC); pts.push([xc,y]); } });
-    if(pts.length>1){ var dpath='M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L'); s+='<path d="'+dpath+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'; }
-    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#f59e0b"/>'; });
-    xticks(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    if(pts.length>1){ var dpath='M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L'); s+='<path d="'+dpath+'" fill="none" stroke="#E8A400" stroke-width="2"/>'; }
+    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#E8A400"/>'; });
+    xticks(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRects(days,pl,gw,pt,ph)+'</svg>';
-    q('chartInvest').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(91,91,214,.5)"></span>Investimento</span><span><span class="ln" style="background:#f59e0b"></span>CPL Qualificado</span></div>';
+    q('chartInvest').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(227,73,72,.6)"></span>Investimento</span><span><span class="ln" style="background:#E8A400"></span>CPL Qualificado</span></div>';
     bindHits('chartInvest',days,tipInvest);
   }
 
@@ -206,13 +206,13 @@ function Funnel(key, fd){
     var body=rows.map(function(r){
       var qy=r.A+r.B, taxaQ=dv(qy,r.leads)*100, cplQ=qy>0?dv(r.spend,qy):null, cpm=dv(r.spend,r.impr)*1000, midv=CFG.reach?r.reach:r.lpv;
       return '<tr><td>'+fmtBR(r.date)+'</td>'
-        +'<td class="num"><span class="heatcell" style="'+heatBg('91,91,214',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
+        +'<td class="num"><span class="heatcell" style="'+heatBg('227,73,72',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
         +'<td class="num"><span class="heatcell" style="'+heatBg('59,130,246',midv/maxM)+'">'+intf(midv)+'</span></td>'
         +'<td class="num"><span class="heatcell" style="'+heatBg('148,163,184',r.leads/maxL)+'">'+intf(r.leads)+'</span></td>'
         +'<td class="num">'+(r.A?'<span class="pillA">'+r.A+'</span>':'·')+'</td>'
         +'<td class="num">'+(r.B?'<span class="pillB">'+r.B+'</span>':'·')+'</td>'
-        +'<td class="num"><span class="heatcell" style="'+heatBg('16,185,129',qy/maxQ)+'">'+(qy||'·')+'</span></td>'
-        +'<td class="num">'+(r.leads?'<span class="heatcell" style="'+heatBg('16,185,129',taxaQ/100)+'">'+pct(taxaQ)+'</span>':'—')+'</td>'
+        +'<td class="num"><span class="heatcell" style="'+heatBg('59,91,219',qy/maxQ)+'">'+(qy||'·')+'</span></td>'
+        +'<td class="num">'+(r.leads?'<span class="heatcell" style="'+heatBg('59,91,219',taxaQ/100)+'">'+pct(taxaQ)+'</span>':'—')+'</td>'
         +'<td class="num">'+(cplQ!=null?'<span class="cpl-pill '+cplClass(cplQ,60,150)+'">'+money0(cplQ)+'</span>':'—')+'</td>'
         +'<td class="num">'+money(cpm)+'</td></tr>';
     }).join('');
@@ -272,7 +272,7 @@ function Funnel(key, fd){
   /* ---------- LEADSCORE ---------- */
   function donut(frac,color,cv,cl,size){ size=size||150; var sw=14,r=(size-sw)/2,cx=size/2,c=2*Math.PI*r,off=c*(1-clamp(frac));
     return '<div class="gauge" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'
-      +'<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="#edeff7" stroke-width="'+sw+'"/>'
+      +'<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" style="stroke:var(--grid)" stroke-width="'+sw+'"/>'
       +'<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 '+cx+' '+cx+')"/></svg>'
       +'<div class="gauge-num"><span class="g-val" style="color:'+color+'">'+cv+'</span><span class="g-lab" style="color:'+color+'">'+cl+'</span></div></div>'; }
   var TMETA = (fd.tiers && arr(fd.tiers).length) ? arr(fd.tiers) : arr(D.tiers);
@@ -442,17 +442,17 @@ function mountMtr(){
     +'<div class="tt-sub">CPL '+(d.leads>0?money(dv(d.spend,d.leads)):'—')+' · Alcance '+intf(d.reach)+' · Cliques '+intf(d.clicks)+'</div>'; }
   function tipInvest(d){ return '<div class="tt-d">'+fmtBR(d.date)+'</div>'
     +'<div class="tt-r"><span style="color:var(--gold2)">Investimento</span><b>'+money0(d.spend)+'</b></div>'
-    +'<div class="tt-r"><span style="color:#f59e0b">CPL</span><b>'+(d.leads>0?money(dv(d.spend,d.leads)):'—')+'</b></div>'
+    +'<div class="tt-r"><span style="color:#E8A400">CPL</span><b>'+(d.leads>0?money(dv(d.spend,d.leads)):'—')+'</b></div>'
     +'<div class="tt-sub">Leads '+intf(d.leads)+' · CPM '+money(dv(d.spend,d.impr)*1000)+'</div>'; }
   function renderChartLeads(days){
     var W=600,H=210,pl=30,pr=10,pt=12,pb=22,pw=W-pl-pr,ph=H-pt-pb,base=pt+ph;
     var maxV=Math.max.apply(null,days.map(function(d){return d.leads||0;}).concat([1]));
     var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(15,gw*0.5));
-    var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="mtrg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs>';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/>'; s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+Math.round(maxV*f)+'</text>'; });
+    var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="mtrg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3B5BDB"/><stop offset="1" stop-color="#8AA0F0"/></linearGradient></defs>';
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/>'; s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+Math.round(maxV*f)+'</text>'; });
     days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, vh=ph*dv(d.leads,maxV);
       if(d.leads>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-vh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+vh.toFixed(1)+'" rx="1.5" fill="url(#mtrg1)"/>'; });
-    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
     q('chartLeads').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:var(--teal)"></span>Leads por dia</span></div>';
     bindHitsM(q('chartLeads'),days,tipLeads);
@@ -464,17 +464,17 @@ function mountMtr(){
     var maxC=Math.max.apply(null,cpls.filter(function(x){return x!=null;}).concat([1]));
     var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(15,gw*0.55));
     var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/>';
-      s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+Math.round(maxS*f)+'</text>';
-      s+='<text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#f59e0b" font-size="9">'+Math.round(maxC*f)+'</text>'; });
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/>';
+      s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+Math.round(maxS*f)+'</text>';
+      s+='<text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#E8A400" font-size="9">'+Math.round(maxC*f)+'</text>'; });
     days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, sh=ph*dv(d.spend,maxS);
-      if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(91,91,214,.3)"/>'; });
+      if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(227,73,72,.38)"/>'; });
     var pts=[]; days.forEach(function(d,i){ if(cpls[i]!=null){ var xc=pl+gw*i+gw/2, y=base-ph*dv(cpls[i],maxC); pts.push([xc,y]); } });
-    if(pts.length>1){ var dpath='M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L'); s+='<path d="'+dpath+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'; }
-    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#f59e0b"/>'; });
-    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    if(pts.length>1){ var dpath='M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L'); s+='<path d="'+dpath+'" fill="none" stroke="#E8A400" stroke-width="2"/>'; }
+    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#E8A400"/>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
-    q('chartInvest').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(91,91,214,.5)"></span>Investimento</span><span><span class="ln" style="background:#f59e0b"></span>CPL</span></div>';
+    q('chartInvest').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(227,73,72,.6)"></span>Investimento</span><span><span class="ln" style="background:#E8A400"></span>CPL</span></div>';
     bindHitsM(q('chartInvest'),days,tipInvest);
   }
 
@@ -486,9 +486,9 @@ function mountMtr(){
     var head='<thead><tr><th>Dia</th><th>Gasto</th><th>Alcance</th><th>Cliques</th><th>Leads</th><th>CPL</th><th>CTR</th><th>CPM</th></tr></thead>';
     var body=rows.map(function(r){ var cpl=r.leads>0?dv(r.spend,r.leads):null, ctr=dv(r.clicks,r.impr)*100, cpm=dv(r.spend,r.impr)*1000;
       return '<tr><td>'+fmtBR(r.date)+'</td>'
-        +'<td class="num"><span class="heatcell" style="'+heatBg('91,91,214',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
+        +'<td class="num"><span class="heatcell" style="'+heatBg('227,73,72',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
         +'<td class="num">'+intf(r.reach)+'</td><td class="num">'+intf(r.clicks)+'</td>'
-        +'<td class="num"><span class="heatcell" style="'+heatBg('16,185,129',r.leads/maxL)+'">'+(r.leads||'·')+'</span></td>'
+        +'<td class="num"><span class="heatcell" style="'+heatBg('59,91,219',r.leads/maxL)+'">'+(r.leads||'·')+'</span></td>'
         +'<td class="num">'+(cpl!=null?'<span class="cpl-pill '+cplClass(cpl,120,300)+'">'+money0(cpl)+'</span>':'—')+'</td>'
         +'<td class="num">'+pct(ctr)+'</td><td class="num">'+money(cpm)+'</td></tr>';
     }).join('');
@@ -671,11 +671,11 @@ function mountImersao(){
     var W=600,H=210,pl=30,pr=10,pt=12,pb=22,pw=W-pl-pr,ph=H-pt-pb,base=pt+ph;
     var maxV=Math.max.apply(null,days.map(function(d){return d.purchases||0;}).concat([1]));
     var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(15,gw*0.5));
-    var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="imrg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#a3e635"/></linearGradient></defs>';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/>'; s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+Math.round(maxV*f)+'</text>'; });
+    var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="imrg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3B5BDB"/><stop offset="1" stop-color="#8AA0F0"/></linearGradient></defs>';
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/>'; s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+Math.round(maxV*f)+'</text>'; });
     days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, vh=ph*dv(d.purchases,maxV);
       if(d.purchases>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-vh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+vh.toFixed(1)+'" rx="1.5" fill="url(#imrg1)"/>'; });
-    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
     q('chartSales').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:var(--teal)"></span>Vendas por dia</span></div>';
     bindHitsM(q('chartSales'),days,tipSales);
@@ -687,17 +687,17 @@ function mountImersao(){
     var maxC=Math.max.apply(null,cpas.filter(function(x){return x!=null;}).concat([1]));
     var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(15,gw*0.55));
     var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/>';
-      s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+Math.round(maxS*f)+'</text>';
-      s+='<text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#f59e0b" font-size="9">'+Math.round(maxC*f)+'</text>'; });
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/>';
+      s+='<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+Math.round(maxS*f)+'</text>';
+      s+='<text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#E8A400" font-size="9">'+Math.round(maxC*f)+'</text>'; });
     days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, sh=ph*dv(d.spend,maxS);
-      if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(91,91,214,.3)"/>'; });
+      if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(227,73,72,.38)"/>'; });
     var pts=[]; days.forEach(function(d,i){ if(cpas[i]!=null){ var xc=pl+gw*i+gw/2, y=base-ph*dv(cpas[i],maxC); pts.push([xc,y]); } });
-    if(pts.length>1){ var dpath='M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L'); s+='<path d="'+dpath+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'; }
-    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#f59e0b"/>'; });
-    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    if(pts.length>1){ var dpath='M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L'); s+='<path d="'+dpath+'" fill="none" stroke="#E8A400" stroke-width="2"/>'; }
+    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#E8A400"/>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
-    q('chartInvest').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(91,91,214,.5)"></span>Investimento</span><span><span class="ln" style="background:#f59e0b"></span>CPA</span></div>';
+    q('chartInvest').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(227,73,72,.6)"></span>Investimento</span><span><span class="ln" style="background:#E8A400"></span>CPA</span></div>';
     bindHitsM(q('chartInvest'),days,tipInvest);
   }
 
@@ -709,9 +709,9 @@ function mountImersao(){
     var head='<thead><tr><th>Dia</th><th>Gasto</th><th>Impr.</th><th>Cliques</th><th>LPV</th><th>Vendas</th><th>Receita</th><th>ROAS</th><th>CPA</th><th>Conv LP→Venda</th><th>CPM</th></tr></thead>';
     var body=rows.map(function(r){ var cpa=r.purchases>0?dv(r.spend,r.purchases):null, conv=dv(r.purchases,r.lpv)*100, cpm=dv(r.spend,r.impr)*1000, roas=r.spend>0?dv(r.revenue,r.spend):null;
       return '<tr><td>'+fmtBR(r.date)+'</td>'
-        +'<td class="num"><span class="heatcell" style="'+heatBg('91,91,214',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
+        +'<td class="num"><span class="heatcell" style="'+heatBg('227,73,72',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
         +'<td class="num">'+intf(r.impr)+'</td><td class="num">'+intf(r.clicks)+'</td><td class="num">'+intf(r.lpv)+'</td>'
-        +'<td class="num"><span class="heatcell" style="'+heatBg('16,185,129',r.purchases/maxV)+'">'+(r.purchases||'·')+'</span></td>'
+        +'<td class="num"><span class="heatcell" style="'+heatBg('59,91,219',r.purchases/maxV)+'">'+(r.purchases||'·')+'</span></td>'
         +'<td class="num">'+(r.revenue>0?money0(r.revenue):'·')+'</td>'
         +'<td class="num">'+(roas!=null&&r.revenue>0?nf2.format(roas)+'x':'—')+'</td>'
         +'<td class="num">'+(cpa!=null?'<span class="cpl-pill '+cpaClass(cpa)+'">'+money0(cpa)+'</span>':'—')+'</td>'
@@ -959,14 +959,14 @@ function mountAquecimento(){
     var mi=q('metaInp'); if(mi){ mi.addEventListener('change',function(){ var v=parseFloat(mi.value); if(isFinite(v)&&v>0){setMeta(v);renderKpiCol(a,p,isTudo);} }); }
   }
   function tipReach(d){ return '<div class="tt-d">'+fmtBR(d.date)+'</div><div class="tt-r"><span style="color:var(--teal)">Alcance</span><b>'+intf(d.reach)+'</b></div><div class="tt-sub">Gasto '+money0(d.spend)+' · Freq '+nf1.format(d.freq||dv(d.impr,d.reach))+'x</div>'; }
-  function tipCpr(d){ var cpr=dv(d.spend,d.reach)*1000; return '<div class="tt-d">'+fmtBR(d.date)+'</div><div class="tt-r"><span style="color:var(--gold2)">Investimento</span><b>'+money0(d.spend)+'</b></div><div class="tt-r"><span style="color:#f59e0b">Custo/mil alc.</span><b>'+money(cpr)+'</b></div>'; }
+  function tipCpr(d){ var cpr=dv(d.spend,d.reach)*1000; return '<div class="tt-d">'+fmtBR(d.date)+'</div><div class="tt-r"><span style="color:var(--gold2)">Investimento</span><b>'+money0(d.spend)+'</b></div><div class="tt-r"><span style="color:#E8A400">Custo/mil alc.</span><b>'+money(cpr)+'</b></div>'; }
   function barChart(elId,days,valFn,color,legend,tipFn){
     var W=600,H=210,pl=34,pr=10,pt=12,pb=22,pw=W-pl-pr,ph=H-pt-pb,base=pt+ph;
     var maxV=Math.max.apply(null,days.map(valFn).concat([1])); var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(15,gw*0.5));
     var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+intf(maxV*f)+'</text>'; });
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+intf(maxV*f)+'</text>'; });
     days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, v=valFn(d), vh=ph*dv(v,maxV); if(v>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-vh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+vh.toFixed(1)+'" rx="1.5" fill="'+color+'"/>'; });
-    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
     q(elId).innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:'+color+'"></span>'+legend+'</span></div>';
     bindHitsM(q(elId),days,tipFn);
@@ -977,14 +977,14 @@ function mountAquecimento(){
     var lv=days.map(lineFn); var maxL=Math.max.apply(null,lv.filter(function(x){return x!=null;}).concat([1]));
     var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(15,gw*0.55));
     var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+intf(maxS*f)+'</text><text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#f59e0b" font-size="9">'+nf1.format(maxL*f)+'</text>'; });
-    days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, sh=ph*dv(d.spend,maxS); if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(91,91,214,.3)"/>'; });
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+intf(maxS*f)+'</text><text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#E8A400" font-size="9">'+nf1.format(maxL*f)+'</text>'; });
+    days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, sh=ph*dv(d.spend,maxS); if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(227,73,72,.38)"/>'; });
     var pts=[]; days.forEach(function(d,i){ if(lv[i]!=null&&isFinite(lv[i])){ var xc=pl+gw*i+gw/2, y=base-ph*dv(lv[i],maxL); pts.push([xc,y]); } });
-    if(pts.length>1){ s+='<path d="M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L')+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'; }
-    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#f59e0b"/>'; });
-    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    if(pts.length>1){ s+='<path d="M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L')+'" fill="none" stroke="#E8A400" stroke-width="2"/>'; }
+    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#E8A400"/>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
-    q(elId).innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(91,91,214,.5)"></span>Investimento</span><span><span class="ln" style="background:#f59e0b"></span>'+lineLabel+'</span></div>';
+    q(elId).innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(227,73,72,.6)"></span>Investimento</span><span><span class="ln" style="background:#E8A400"></span>'+lineLabel+'</span></div>';
     bindHitsM(q(elId),days,tipFn);
   }
   function renderDaily(rng){
@@ -993,7 +993,7 @@ function mountAquecimento(){
     var maxR=Math.max.apply(null,rows.map(function(r){return r.reach||0;}).concat([1]));
     var head='<thead><tr><th>Dia</th><th>Gasto</th><th>Alcance</th><th>Freq</th><th>Impr.</th><th>CPM</th><th>Custo/mil alc.</th></tr></thead>';
     var body=rows.map(function(r){ var cpr=dv(r.spend,r.reach)*1000, cpm=dv(r.spend,r.impr)*1000, freq=r.freq||dv(r.impr,r.reach);
-      return '<tr><td>'+fmtBR(r.date)+'</td><td class="num"><span class="heatcell" style="'+heatBg('91,91,214',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
+      return '<tr><td>'+fmtBR(r.date)+'</td><td class="num"><span class="heatcell" style="'+heatBg('227,73,72',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
         +'<td class="num"><span class="heatcell" style="'+heatBg('52,211,176',r.reach/maxR)+'">'+intf(r.reach)+'</span></td>'
         +'<td class="num">'+nf1.format(freq)+'x</td><td class="num">'+intf(r.impr)+'</td><td class="num">'+money(cpm)+'</td><td class="num">'+money(cpr)+'</td></tr>'; }).join('');
     if(!rows.length) body='<tr><td colspan="7" class="empty">Sem dados no período.</td></tr>';
@@ -1075,14 +1075,14 @@ function mountSeguidores(){
     var mi=q('metaInp'); if(mi){ mi.addEventListener('change',function(){ var v=parseFloat(mi.value); if(isFinite(v)&&v>0){setMeta(v);renderKpiCol(a,p,isTudo);} }); }
   }
   function tipVis(d){ return '<div class="tt-d">'+fmtBR(d.date)+'</div><div class="tt-r"><span style="color:var(--teal)">Visitas ao perfil</span><b>'+intf(d.visits)+'</b></div><div class="tt-sub">Gasto '+money0(d.spend)+' · Engaj '+intf(d.pageEng)+'</div>'; }
-  function tipCpv(d){ var cpv=dv(d.spend,d.visits); return '<div class="tt-d">'+fmtBR(d.date)+'</div><div class="tt-r"><span style="color:var(--gold2)">Investimento</span><b>'+money0(d.spend)+'</b></div><div class="tt-r"><span style="color:#f59e0b">Custo/visita</span><b>'+(d.visits?money(cpv):'—')+'</b></div>'; }
+  function tipCpv(d){ var cpv=dv(d.spend,d.visits); return '<div class="tt-d">'+fmtBR(d.date)+'</div><div class="tt-r"><span style="color:var(--gold2)">Investimento</span><b>'+money0(d.spend)+'</b></div><div class="tt-r"><span style="color:#E8A400">Custo/visita</span><b>'+(d.visits?money(cpv):'—')+'</b></div>'; }
   function barChart(elId,days,valFn,color,legend,tipFn){
     var W=600,H=210,pl=34,pr=10,pt=12,pb=22,pw=W-pl-pr,ph=H-pt-pb,base=pt+ph;
     var maxV=Math.max.apply(null,days.map(valFn).concat([1])); var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(18,gw*0.5));
     var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+intf(maxV*f)+'</text>'; });
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+intf(maxV*f)+'</text>'; });
     days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, v=valFn(d), vh=ph*dv(v,maxV); if(v>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-vh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+vh.toFixed(1)+'" rx="1.5" fill="'+color+'"/>'; });
-    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
     q(elId).innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:'+color+'"></span>'+legend+'</span></div>';
     bindHitsM(q(elId),days,tipFn);
@@ -1093,14 +1093,14 @@ function mountSeguidores(){
     var lv=days.map(lineFn); var maxL=Math.max.apply(null,lv.filter(function(x){return x!=null&&isFinite(x);}).concat([1]));
     var n=days.length||1,gw=pw/n,bw=Math.max(2,Math.min(18,gw*0.55));
     var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
-    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" stroke="#e6e9f4" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" fill="#a0a7c6" font-size="9">'+intf(maxS*f)+'</text><text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#f59e0b" font-size="9">'+nf2.format(maxL*f)+'</text>'; });
-    days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, sh=ph*dv(d.spend,maxS); if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(91,91,214,.3)"/>'; });
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+intf(maxS*f)+'</text><text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" fill="#E8A400" font-size="9">'+nf2.format(maxL*f)+'</text>'; });
+    days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, sh=ph*dv(d.spend,maxS); if(d.spend>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-sh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+sh.toFixed(1)+'" rx="1.5" fill="rgba(227,73,72,.38)"/>'; });
     var pts=[]; days.forEach(function(d,i){ if(lv[i]!=null&&isFinite(lv[i])){ var xc=pl+gw*i+gw/2, y=base-ph*dv(lv[i],maxL); pts.push([xc,y]); } });
-    if(pts.length>1){ s+='<path d="M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L')+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'; }
-    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#f59e0b"/>'; });
-    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" fill="#a0a7c6" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    if(pts.length>1){ s+='<path d="M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L')+'" fill="none" stroke="#E8A400" stroke-width="2"/>'; }
+    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" fill="#E8A400"/>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
     s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
-    q(elId).innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(91,91,214,.5)"></span>Investimento</span><span><span class="ln" style="background:#f59e0b"></span>'+lineLabel+'</span></div>';
+    q(elId).innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:rgba(227,73,72,.6)"></span>Investimento</span><span><span class="ln" style="background:#E8A400"></span>'+lineLabel+'</span></div>';
     bindHitsM(q(elId),days,tipFn);
   }
   function renderDaily(rng){
@@ -1109,7 +1109,7 @@ function mountSeguidores(){
     var maxV=Math.max.apply(null,rows.map(function(r){return r.visits||0;}).concat([1]));
     var head='<thead><tr><th>Dia</th><th>Gasto</th><th>Impr.</th><th>Alcance</th><th>Cliques</th><th>Engaj.</th><th>Visitas perfil</th><th>Custo/visita</th><th>CPM</th></tr></thead>';
     var body=rows.map(function(r){ var cpv=dv(r.spend,r.visits), cpm=dv(r.spend,r.impr)*1000;
-      return '<tr><td>'+fmtBR(r.date)+'</td><td class="num"><span class="heatcell" style="'+heatBg('91,91,214',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
+      return '<tr><td>'+fmtBR(r.date)+'</td><td class="num"><span class="heatcell" style="'+heatBg('227,73,72',r.spend/maxS)+'">'+money0(r.spend)+'</span></td>'
         +'<td class="num">'+intf(r.impr)+'</td><td class="num">'+intf(r.reach)+'</td><td class="num">'+intf(r.clicks)+'</td><td class="num">'+intf(r.pageEng)+'</td>'
         +'<td class="num"><span class="heatcell" style="'+heatBg('52,211,176',r.visits/maxV)+'">'+(r.visits||'·')+'</span></td>'
         +'<td class="num">'+(r.visits?'<span class="cpl-pill '+cpvClass(cpv)+'">'+money(cpv)+'</span>':'—')+'</td><td class="num">'+money(cpm)+'</td></tr>'; }).join('');
@@ -1156,17 +1156,199 @@ function mountSeguidores(){
 }
 
 /* =====================================================================
+   ABA CAFÉ — funil de captação (2 campanhas) · dados via MCP do Meta (data-cafe.js)
+   grão = anúncio × dia → tudo filtra por data e por campanha (inclusive a árvore)
+   Conversão (régua da agência): campanha de SITE = leads ÷ LPV · campanha de FORM nativo = leads ÷ cliques
+   ===================================================================== */
+function mountCafe(){
+  var C=window.SALA_CAFE||{}, camps=arr(C.campaigns), grain=arr(C.grain);
+  var byKey={}; camps.forEach(function(c){ byKey[c.key]=c; });
+  var minDate=C.dateMin||'', maxDate=C.dateMax||'';
+  var period='tudo', customRange=null, campSel='all', treeExpanded={}, treeInited=false;
+  function q(id){ return document.getElementById('cafe-'+id); }
+  function rangeFor(k){ if(k==='custom'&&customRange)return customRange; if(k==='hoje')return[maxDate,maxDate]; if(k==='ontem'){var y=addDays(maxDate,-1);return[y,y];} if(k==='7d')return[addDays(maxDate,-6),maxDate]; if(k==='30d')return[addDays(maxDate,-29),maxDate]; return[minDate,maxDate]; }
+  function prevRange(rng){ var len=daysBetween(rng[0],rng[1])+1; var pe=addDays(rng[0],-1); return [addDays(pe,-(len-1)),pe]; }
+  function zero(){ return {spend:0,impr:0,reach:0,clicks:0,lpv:0,leads:0,lpLeads:0,lpLpv:0,fLeads:0,fClicks:0}; }
+  function add(o,r){ o.spend+=r.spend||0;o.impr+=r.impr||0;o.reach+=r.reach||0;o.clicks+=r.clicks||0;o.lpv+=r.lpv||0;o.leads+=r.leads||0;
+    if(r.camp==='form'){ o.fLeads+=r.leads||0; o.fClicks+=r.clicks||0; } else { o.lpLeads+=r.leads||0; o.lpLpv+=r.lpv||0; } }
+  function rowsIn(rng){ return grain.filter(function(r){ return inRange(r.date,rng) && (campSel==='all'||r.camp===campSel); }); }
+  function agg(rng,isTudo){ var o=zero(); rowsIn(rng).forEach(function(r){ add(o,r); });
+    if(isTudo){ var re=0; camps.forEach(function(c){ if(campSel==='all'||c.key===campSel) re+=(c.totals&&c.totals.reach)||0; }); o.reach=re; o.reachExact=true; }
+    return o; }
+  function daysIn(rng){ var m={}; rowsIn(rng).forEach(function(r){ add(m[r.date]||(m[r.date]=zero()),r); });
+    var out=[], d=rng[0]; while(d<=rng[1]){ var x=m[d]||zero(); x.date=d; out.push(x); d=addDays(d,1); } return out; }
+  function convLp(o){ return o.lpLpv>0?dv(o.lpLeads,o.lpLpv)*100:null; }
+  function convForm(o){ return o.fClicks>0?dv(o.fLeads,o.fClicks)*100:null; }
+  function cplClassC(v){ return cplClass(v,35,60); }
+
+  /* ---- KPIs (coluna estilo funil) ---- */
+  function subRow(l,v,tr){ return '<div class="sub-row"><span class="s-l">'+l+'</span><span class="s-v">'+v+(tr||'')+'</span></div>'; }
+  function kpiCard(hl,label,val,subs){ return '<div class="kpi-card'+(hl?' hl':'')+'"><div class="kpi-main"><div class="m-lab">'+label+'</div><div class="m-val">'+val+'</div></div><div class="kpi-sub">'+subs+'</div></div>'; }
+  function renderKpiCol(a,p){
+    var hero='<div class="kpi-hero"><div class="h-top"><div><div class="h-lab">Gasto total (com imposto)</div><div class="h-val">'+money(a.spend)+'</div></div></div>'
+      +'<div class="goal-meta" style="margin-top:6px"><span>'+(campSel==='all'?'2 campanhas':esc(byKey[campSel].short))+'</span><span>'+trendHTML(a.spend,p.spend,true)+'</span></div></div>';
+    var cl=convLp(a), cf=convForm(a), pcl=convLp(p), pcf=convForm(p), cpl=a.leads?dv(a.spend,a.leads):null;
+    var cards='';
+    cards+=kpiCard(false,'Impressões',intf(a.impr), subRow('CPM',money(dv(a.spend,a.impr)*1000),trendHTML(dv(a.spend,a.impr),dv(p.spend,p.impr),false)));
+    cards+=kpiCard(false,'Alcance'+(a.reachExact?'':' <small>(soma)</small>'),intf(a.reach), subRow('Frequência',a.reach?nf2.format(dv(a.impr,a.reach)):'—',''));
+    cards+=kpiCard(false,'Cliques no link',intf(a.clicks), subRow('CTR',pct(dv(a.clicks,a.impr)*100),trendHTML(dv(a.clicks,a.impr),dv(p.clicks,p.impr),true))+subRow('CPC',a.clicks?money(dv(a.spend,a.clicks)):'—',trendHTML(dv(a.spend,a.clicks),dv(p.spend,p.clicks),false)));
+    cards+=kpiCard(false,'Visitas à página (LPV)',intf(a.lpv), subRow('Custo/LPV',a.lpv?money(dv(a.spend,a.lpv)):'—','')+subRow('Conv. página',cl!=null?pct(cl):'—',trendHTML(cl,pcl,true)));
+    cards+=kpiCard(true,'Leads',intf(a.leads), subRow('CPL',cpl!=null?money(cpl):'—',trendHTML(cpl,p.leads?dv(p.spend,p.leads):null,false))
+      +subRow('ConvForm (form nativo)',cf!=null?pct(cf):'—',trendHTML(cf,pcf,true)));
+    q('kpiCol').innerHTML=hero+cards;
+  }
+
+  /* ---- gráficos ---- */
+  function tip(d){ return '<div class="tt-d">'+fmtBR(d.date)+'</div>'
+    +'<div class="tt-r"><span style="color:var(--c-leads)">Leads</span><b>'+intf(d.leads)+'</b></div>'
+    +'<div class="tt-r"><span style="color:var(--c-gasto)">Gasto</span><b>'+money(d.spend)+'</b></div>'
+    +'<div class="tt-r"><span>CPL</span><b>'+(d.leads?money(dv(d.spend,d.leads)):'—')+'</b></div>'
+    +'<div class="tt-sub">Cliques '+intf(d.clicks)+' · LPV '+intf(d.lpv)+' · CPM '+money(dv(d.spend,d.impr)*1000)+'</div>'; }
+  function renderCombo(days){
+    var W=600,H=230,pl=30,pr=40,pt=12,pb=22,pw=W-pl-pr,ph=H-pt-pb,base=pt+ph;
+    var maxL=Math.max.apply(null,days.map(function(d){return d.leads;}).concat([1]));
+    var maxS=Math.max.apply(null,days.map(function(d){return d.spend;}).concat([1]));
+    var n=days.length||1,gw=pw/n,bw=Math.max(3,Math.min(22,gw*0.6));
+    var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/>'
+      +'<text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+Math.round(maxL*f)+'</text>'
+      +'<text x="'+(W-pr+4)+'" y="'+(y+3)+'" text-anchor="start" style="fill:var(--c-gasto)" font-size="9">'+Math.round(maxS*f)+'</text>'; });
+    days.forEach(function(d,i){ var xc=pl+gw*i+gw/2, vh=ph*dv(d.leads,maxL); if(d.leads>0) s+='<rect x="'+(xc-bw/2).toFixed(1)+'" y="'+(base-vh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+vh.toFixed(1)+'" rx="2" style="fill:var(--c-leads)"/>'; });
+    var pts=days.map(function(d,i){ return [pl+gw*i+gw/2, base-ph*dv(d.spend,maxS)]; });
+    if(pts.length>1) s+='<path d="M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L')+'" fill="none" style="stroke:var(--c-gasto)" stroke-width="2"/>';
+    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="2.6" style="fill:var(--c-gasto)"/>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
+    q('combo').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="dot" style="background:var(--c-leads)"></span>Leads</span><span><span class="ln" style="background:var(--c-gasto)"></span>Gasto (eixo direito)</span></div>';
+    bindHitsM(q('combo'),days,tip);
+  }
+  function renderCpl(days){
+    var W=600,H=230,pl=40,pr=10,pt=12,pb=22,pw=W-pl-pr,ph=H-pt-pb,base=pt+ph;
+    var cpls=days.map(function(d){ return d.leads>0?dv(d.spend,d.leads):null; });
+    var maxC=Math.max.apply(null,cpls.filter(function(x){return x!=null;}).concat([1]));
+    var n=days.length||1,gw=pw/n;
+    var s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">';
+    [0,0.5,1].forEach(function(f){ var y=pt+ph*(1-f); s+='<line x1="'+pl+'" y1="'+y+'" x2="'+(W-pr)+'" y2="'+y+'" style="stroke:var(--grid)" stroke-dasharray="2 3"/><text x="'+(pl-4)+'" y="'+(y+3)+'" text-anchor="end" style="fill:var(--muted)" font-size="9">'+Math.round(maxC*f)+'</text>'; });
+    var pts=[]; days.forEach(function(d,i){ if(cpls[i]!=null) pts.push([pl+gw*i+gw/2, base-ph*dv(cpls[i],maxC)]); });
+    if(pts.length>1) s+='<path d="M'+pts.map(function(pp){return pp[0].toFixed(1)+' '+pp[1].toFixed(1);}).join(' L')+'" fill="none" style="stroke:var(--c-cpl)" stroke-width="2"/>';
+    pts.forEach(function(pp){ s+='<circle cx="'+pp[0].toFixed(1)+'" cy="'+pp[1].toFixed(1)+'" r="3" style="fill:var(--c-cpl)"/>'; });
+    xticksM(days).forEach(function(i){ var xc=pl+gw*i+gw/2; s+='<text x="'+xc.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" style="fill:var(--muted)" font-size="9">'+fmtBR(days[i].date)+'</text>'; });
+    s+=hitRectsM(days,pl,gw,pt,ph)+'</svg>';
+    q('cpl').innerHTML='<div class="chart">'+s+'</div><div class="chart-legend"><span><span class="ln" style="background:var(--c-cpl)"></span>CPL por dia (dias sem lead ficam sem ponto)</span></div>';
+    bindHitsM(q('cpl'),days,tip);
+  }
+
+  /* ---- tabela diária ---- */
+  function renderDaily(rng){
+    var rows=daysIn(rng).slice().reverse();
+    var maxS=Math.max.apply(null,rows.map(function(r){return r.spend;}).concat([1])), maxL=Math.max.apply(null,rows.map(function(r){return r.leads;}).concat([1]));
+    var DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+    var head='<thead><tr><th>Data</th><th>Dia</th><th>Gasto</th><th>Impr.</th><th>CPM</th><th>Cliques</th><th>CTR</th><th>CPC</th><th>LPV</th><th>Conv. pág.</th><th>ConvForm</th><th>Leads</th><th>CPL</th></tr></thead>';
+    var body=rows.map(function(r){ var p=r.date.split('-'), dow=DOW[new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).getUTCDay()], cpl=r.leads?dv(r.spend,r.leads):null, cl=convLp(r), cf=convForm(r);
+      return '<tr><td>'+fmtBR(r.date)+'</td><td>'+dow+'</td>'
+        +'<td class="num"><span class="heatcell" style="'+heatBg('227,73,72',r.spend/maxS)+'">'+money(r.spend)+'</span></td>'
+        +'<td class="num">'+intf(r.impr)+'</td><td class="num">'+(r.impr?money(dv(r.spend,r.impr)*1000):'—')+'</td>'
+        +'<td class="num">'+intf(r.clicks)+'</td><td class="num">'+(r.impr?pct(dv(r.clicks,r.impr)*100):'—')+'</td><td class="num">'+(r.clicks?money(dv(r.spend,r.clicks)):'—')+'</td>'
+        +'<td class="num">'+intf(r.lpv)+'</td><td class="num">'+(cl!=null?pct(cl):'—')+'</td><td class="num">'+(cf!=null?pct(cf):'—')+'</td>'
+        +'<td class="num"><span class="heatcell" style="'+heatBg('59,91,219',r.leads/maxL)+'">'+(r.leads||'·')+'</span></td>'
+        +'<td class="num">'+(cpl!=null?'<span class="cpl-pill '+cplClassC(cpl)+'">'+money(cpl)+'</span>':'—')+'</td></tr>'; }).join('');
+    var a=agg(rng,false), tcpl=a.leads?dv(a.spend,a.leads):null;
+    var foot='<tfoot><tr><td><b>Total</b></td><td></td><td class="num">'+money(a.spend)+'</td><td class="num">'+intf(a.impr)+'</td><td class="num">'+(a.impr?money(dv(a.spend,a.impr)*1000):'—')+'</td><td class="num">'+intf(a.clicks)+'</td><td class="num">'+(a.impr?pct(dv(a.clicks,a.impr)*100):'—')+'</td><td class="num">'+(a.clicks?money(dv(a.spend,a.clicks)):'—')+'</td><td class="num">'+intf(a.lpv)+'</td><td class="num">'+(convLp(a)!=null?pct(convLp(a)):'—')+'</td><td class="num">'+(convForm(a)!=null?pct(convForm(a)):'—')+'</td><td class="num">'+intf(a.leads)+'</td><td class="num">'+(tcpl!=null?money(tcpl):'—')+'</td></tr></tfoot>';
+    if(!rows.length) body='<tr><td colspan="13" class="empty">Sem dados no período.</td></tr>';
+    q('dailyTbl').innerHTML=head+'<tbody>'+body+'</tbody>'+foot;
+  }
+
+  /* ---- comparativo por campanha ---- */
+  function renderCamps(rng,isTudo){
+    var head='<thead><tr><th>Campanha</th><th>Tipo</th><th>Gasto</th><th>Impr.</th><th>Alcance</th><th>CPM</th><th>Cliques</th><th>CTR</th><th>CPC</th><th>LPV</th><th>Conversão</th><th>Leads</th><th>CPL</th></tr></thead>';
+    var body=camps.map(function(c){ var o=zero(); grain.forEach(function(r){ if(r.camp===c.key&&inRange(r.date,rng)) add(o,r); }); if(isTudo) o.reach=(c.totals&&c.totals.reach)||o.reach;
+      var cpl=o.leads?dv(o.spend,o.leads):null, conv=c.kind==='form'?convForm(o):convLp(o);
+      return '<tr><td><span class="name" title="'+esc(c.name)+'">'+esc(c.short)+'</span></td><td>'+(c.kind==='form'?'Form nativo':'Site (LP)')+'</td>'
+        +'<td class="num">'+money(o.spend)+'</td><td class="num">'+intf(o.impr)+'</td><td class="num">'+intf(o.reach)+(isTudo?'':'*')+'</td><td class="num">'+(o.impr?money(dv(o.spend,o.impr)*1000):'—')+'</td>'
+        +'<td class="num">'+intf(o.clicks)+'</td><td class="num">'+(o.impr?pct(dv(o.clicks,o.impr)*100):'—')+'</td><td class="num">'+(o.clicks?money(dv(o.spend,o.clicks)):'—')+'</td>'
+        +'<td class="num">'+intf(o.lpv)+'</td><td class="num">'+(conv!=null?pct(conv)+' <small style="color:var(--muted)">'+(c.kind==='form'?'leads÷cliques':'leads÷LPV')+'</small>':'—')+'</td>'
+        +'<td class="num qcell">'+intf(o.leads)+'</td><td class="num">'+(cpl!=null?'<span class="cpl-pill '+cplClassC(cpl)+'">'+money(cpl)+'</span>':'—')+'</td></tr>'; }).join('');
+    q('campTbl').innerHTML=head+'<tbody>'+body+'</tbody>';
+  }
+
+  /* ---- árvore Campanha › Conjunto › Anúncio ---- */
+  function newNode(name,full,kind){ var o=zero(); o.name=name; o.full=full; o.kind=kind; o.kids={}; return o; }
+  function buildTree(rows){ var c={}; rows.forEach(function(r){ var cc=byKey[r.camp]||{};
+    var cn=c[r.campaign]||(c[r.campaign]=newNode(cc.short||r.campaign,r.campaign,cc.kind)); add(cn,r);
+    var sn=cn.kids[r.adset]||(cn.kids[r.adset]=newNode(r.adset,r.adset,cc.kind)); add(sn,r);
+    var an=sn.kids[r.ad]||(sn.kids[r.ad]=newNode(r.ad,r.ad,cc.kind)); add(an,r); }); return c; }
+  function cells(n){ var cpl=n.leads?dv(n.spend,n.leads):null, conv=n.kind==='form'?convForm(n):convLp(n);
+    return '<td class="num">'+money(n.spend)+'</td><td class="num">'+intf(n.impr)+'</td><td class="num">'+(n.impr?money(dv(n.spend,n.impr)*1000):'—')+'</td>'
+      +'<td class="num">'+intf(n.clicks)+'</td><td class="num">'+(n.impr?pct(dv(n.clicks,n.impr)*100):'—')+'</td><td class="num">'+(n.clicks?money(dv(n.spend,n.clicks)):'—')+'</td>'
+      +'<td class="num">'+intf(n.lpv)+'</td><td class="num">'+(conv!=null?pct(conv):'—')+'</td>'
+      +'<td class="num qcell">'+(n.leads||'·')+'</td><td class="num">'+(cpl!=null?'<span class="cpl-pill '+cplClassC(cpl)+'">'+money(cpl)+'</span>':'—')+'</td>'; }
+  function treeRow(n,lvl,tkey,hasKids){ var caret=hasKids?'<span class="caret'+(treeExpanded[tkey]?' open':'')+'">▶</span>':'<span class="caret" style="opacity:.2">•</span>';
+    return '<tr class="lvl'+lvl+(hasKids?' parent':'')+'" data-key="'+encodeURIComponent(tkey)+'"><td><span class="name" title="'+esc(n.full||n.name)+'">'+caret+' '+esc(n.name)+'</span></td>'+cells(n)+'</tr>'; }
+  function sortKids(obj){ return Object.keys(obj).sort(function(x,y){ return (obj[y].leads-obj[x].leads) || obj[y].spend-obj[x].spend; }); }
+  function renderTree(rng){
+    var camp=buildTree(rowsIn(rng)), order=sortKids(camp);
+    if(!treeInited){ order.forEach(function(k){ treeExpanded['c:'+k]=true; }); treeInited=true; }
+    var head='<thead><tr><th>Campanha › Conjunto › Anúncio</th><th>Gasto</th><th>Impr.</th><th>CPM</th><th>Cliques</th><th>CTR</th><th>CPC</th><th>LPV</th><th>Conversão</th><th>Leads</th><th>CPL</th></tr></thead>';
+    var out=[];
+    order.forEach(function(cK){ var c=camp[cK],cKey='c:'+cK; out.push(treeRow(c,0,cKey,true));
+      if(treeExpanded[cKey]){ sortKids(c.kids).forEach(function(sK){ var sN=c.kids[sK],sKey=cKey+'|s:'+sK; out.push(treeRow(sN,1,sKey,true));
+        if(treeExpanded[sKey]){ sortKids(sN.kids).forEach(function(aK){ out.push(treeRow(sN.kids[aK],2,sKey+'|a:'+aK,false)); }); } }); } });
+    if(!out.length) out.push('<tr><td colspan="11" class="empty">Sem dados no período.</td></tr>');
+    q('treeTbl').innerHTML=head+'<tbody>'+out.join('')+'</tbody>';
+    Array.prototype.forEach.call(q('treeTbl').querySelectorAll('tr.parent'),function(tr){ tr.addEventListener('click',function(){ var k=decodeURIComponent(tr.getAttribute('data-key')); treeExpanded[k]=!treeExpanded[k]; renderTree(rangeFor(period)); }); });
+  }
+
+  /* ---- filtros + mount ---- */
+  function periodsHTML(){ return PRESETS.filter(function(p){return p.k!=='leads';}).map(function(p){return '<button data-k="'+p.k+'" class="pbtn">'+p.label+'</button>';}).join('')
+    +'<span class="daterange" id="cafe-daterange"><span class="dr-l">De</span> <input type="date" id="cafe-dtDe" min="'+minDate+'" max="'+maxDate+'"> <span class="dr-l">até</span> <input type="date" id="cafe-dtAte" min="'+minDate+'" max="'+maxDate+'"></span>'; }
+  function syncUI(){ var rng=rangeFor(period);
+    Array.prototype.forEach.call(q('periods').querySelectorAll('.pbtn'),function(b){ b.classList.toggle('on', period===b.getAttribute('data-k')); });
+    Array.prototype.forEach.call(q('camps').querySelectorAll('.pbtn'),function(b){ b.classList.toggle('on', campSel===b.getAttribute('data-c')); });
+    var dr=q('daterange'); if(dr) dr.classList.toggle('on', period==='custom'); var de=q('dtDe'),ate=q('dtAte'); if(de&&ate){ de.value=rng[0]; ate.value=rng[1]; } }
+  function draw(){ var isTudo=(period==='tudo'), rng=rangeFor(period), a=agg(rng,isTudo), p=agg(prevRange(rng),false), days=daysIn(rng);
+    renderKpiCol(a,p); renderCombo(days); renderCpl(days); renderDaily(rng); renderCamps(rng,isTudo); renderTree(rng); }
+
+  document.getElementById('tab-cafe').innerHTML=
+    '<div class="coverage">Funil <b>CAFÉ</b> · captação de leads · <b>2 campanhas</b> puxadas <b>via MCP do Meta</b> (conta '+esc(C.account||'CA 01 - Giacobelli')+'), sem planilha · '
+      +'<b>Teste inicial</b> = leads no site (conversão = leads ÷ LPV) · <b>Teste lead ads</b> = formulário nativo (ConvForm = leads ÷ cliques) · imposto ×1,1385 no gasto · '+fmtBR(minDate)+' → '+fmtBR(maxDate)+' · puxado em '+esc(C.generatedAtBR||'—')+'</div>'
+    +'<div class="subhead"><div class="periods" id="cafe-camps"></div><div class="periods" id="cafe-periods"></div></div>'
+    +'<div class="funil-grid"><div class="kpi-col" id="cafe-kpiCol"></div>'
+    +'<div class="chart-col">'
+      +'<div class="card"><div class="card-h">Combinação diária <span class="hint">leads (barras) · gasto (linha vermelha)</span></div><div id="cafe-combo"></div></div>'
+      +'<div class="card"><div class="card-h">CPL por dia <span class="hint">custo por lead com imposto</span></div><div id="cafe-cpl"></div></div>'
+    +'</div></div>'
+    +'<div class="card"><div class="card-h">Comparativo das 2 campanhas <span class="hint">no período selecionado · * alcance somado por dia (aproximado) fora do "Tudo"</span></div><div class="table-scroll"><table class="tbl" id="cafe-campTbl"></table></div></div>'
+    +'<div class="card"><div class="card-h">Visão diária <span class="hint">último dia no topo · heatmap por coluna (gasto · leads) · CPL verde (bom) → vermelho (caro)</span></div><div class="table-scroll"><table class="tbl" id="cafe-dailyTbl"></table></div></div>'
+    +'<div class="card"><div class="card-h">Otimização — Campanha › Conjunto › Anúncio <span class="hint">filtra pelo período e pela campanha · clique para abrir os níveis · ordenado por leads</span></div><div class="table-scroll"><table class="tbl tree" id="cafe-treeTbl"></table></div></div>';
+
+  q('camps').innerHTML='<button data-c="all" class="pbtn">Todas as campanhas</button>'+camps.map(function(c){ return '<button data-c="'+c.key+'" class="pbtn">'+esc(c.short)+'</button>'; }).join('');
+  Array.prototype.forEach.call(q('camps').querySelectorAll('.pbtn'),function(b){ b.addEventListener('click',function(){ campSel=b.getAttribute('data-c'); syncUI(); draw(); }); });
+  q('periods').innerHTML=periodsHTML();
+  Array.prototype.forEach.call(q('periods').querySelectorAll('.pbtn'),function(b){ b.addEventListener('click',function(){ period=b.getAttribute('data-k'); customRange=null; syncUI(); draw(); }); });
+  var de=q('dtDe'), ate=q('dtAte');
+  function onDate(){ var s=de.value,e=ate.value; if(!s||!e)return; if(s>e){var t=s;s=e;e=t;} if(s<minDate)s=minDate; if(e>maxDate)e=maxDate; customRange=[s,e]; period='custom'; syncUI(); draw(); }
+  de.addEventListener('change',onDate); ate.addEventListener('change',onDate);
+  syncUI(); draw();
+}
+/* resumo do CAFÉ no formato que a aba Geral lê (totals + daily) */
+if(window.SALA_CAFE){ (function(){ var C=window.SALA_CAFE, m={}, t={spend:0,impr:0,reach:0,clicks:0,lpv:0,leads:0};
+  arr(C.grain).forEach(function(r){ var d=m[r.date]||(m[r.date]={date:r.date,spend:0,impr:0,reach:0,clicks:0,lpv:0,leads:0}); ['spend','impr','reach','clicks','lpv','leads'].forEach(function(k){ d[k]+=r[k]||0; t[k]+=r[k]||0; }); });
+  t.reach=0; arr(C.campaigns).forEach(function(c){ t.reach+=(c.totals&&c.totals.reach)||0; });
+  D.cafe={dateMin:C.dateMin,dateMax:C.dateMax,totals:t,daily:Object.keys(m).sort().map(function(k){return m[k];})}; })(); }
+
+/* =====================================================================
    ABA GERAL — visão de abertura: soma do investimento dos funis desta dash
    ===================================================================== */
 function mountGeral(){
   function q(id){ return document.getElementById('geral-'+id); }
-  var COL={form7:'#5b5bd6',mtr:'#0ea5e9',imersao:'#10b981',aq:'#f59e0b',seg:'#ec4899'};
+  var COL={form7:'#3B5BDB',mtr:'#0891B2',imersao:'#1BAF7A',aq:'#E8A400',seg:'#9B59B6',cafe:'#E67E22'};
   var FN=[];
   if(D.form7&&D.form7.totals) FN.push({k:'form7',label:'FORM7',tag:'captação · form ABI',fd:D.form7});
   if(D.mtr&&D.mtr.totals) FN.push({k:'mtr',label:'MTR',tag:'captação · perfil',fd:D.mtr});
   if(D.imersao&&D.imersao.totals) FN.push({k:'imersao',label:'Imersão',tag:'vendas',fd:D.imersao});
   if(D.aq&&D.aq.totals) FN.push({k:'aq',label:'Aquecimento',tag:'alcance',fd:D.aq});
   if(D.seg&&D.seg.totals) FN.push({k:'seg',label:'Seguidores',tag:'perfil',fd:D.seg});
+  if(D.cafe&&D.cafe.totals) FN.push({k:'cafe',label:'Café',tag:'captação · MCP',fd:D.cafe});
   var minDate=FN.map(function(f){return f.fd.dateMin;}).filter(isDate).sort()[0]||'';
   var maxDate=FN.map(function(f){return f.fd.dateMax;}).filter(isDate).sort().slice(-1)[0]||'';
   var period='tudo', customRange=null;
@@ -1182,6 +1364,7 @@ function mountGeral(){
   function resCost(k,m){
     if(k==='form7'){ var fq=m.A+m.B; return {res:intf(m.leads)+' leads · '+intf(fq)+' qualif', cost:'CPL Qualif '+(fq?money0(m.spend/fq):'—')}; }
     if(k==='mtr'){ return {res:intf(m.leads)+' leads', cost:'CPL '+(m.leads?money0(m.spend/m.leads):'—')}; }
+    if(k==='cafe'){ return {res:intf(m.leads)+' leads', cost:'CPL '+(m.leads?money(m.spend/m.leads):'—')}; }
     if(k==='imersao'){ return {res:intf(m.purchases)+' vendas · ROAS '+nf2.format(dv(m.revenue,m.spend))+'x', cost:'CPA '+(m.purchases?money0(m.spend/m.purchases):'—')}; }
     if(k==='aq'){ return {res:intf(m.reach)+' alcance'+(m.impr?' · '+nf1.format(dv(m.impr,m.reach))+'x':''), cost:'Custo/mil '+money(dv(m.spend,m.reach)*1000)}; }
     if(k==='seg'){ return {res:intf(m.visits)+' visitas perfil', cost:'Custo/visita '+(m.visits?money(m.spend/m.visits):'—')}; }
@@ -1193,11 +1376,11 @@ function mountGeral(){
     var total=0; items.forEach(function(x){total+=x.spend;});
     items.sort(function(a,b){return b.spend-a.spend;});
     var maxS=Math.max.apply(null,items.map(function(x){return x.spend;}).concat([1]));
-    var f7m=null,mtrm=null,imrm=null,aqm=null; items.forEach(function(x){ if(x.k==='form7')f7m=x.m; if(x.k==='mtr')mtrm=x.m; if(x.k==='imersao')imrm=x.m; if(x.k==='aq')aqm=x.m; });
-    var capt=((f7m?f7m.leads:0))+((mtrm?mtrm.leads:0));
+    var f7m=null,mtrm=null,imrm=null,aqm=null,cfm=null; items.forEach(function(x){ if(x.k==='cafe')cfm=x.m; if(x.k==='form7')f7m=x.m; if(x.k==='mtr')mtrm=x.m; if(x.k==='imersao')imrm=x.m; if(x.k==='aq')aqm=x.m; });
+    var capt=((f7m?f7m.leads:0))+((mtrm?mtrm.leads:0))+((cfm?cfm.leads:0));
     var stats='<div class="big-stats">'
       +'<div class="stat-card gold"><div class="s-lab">Investimento total · '+(isTudo?'funis da dash':'no período')+'</div><div class="s-val">'+money(total)+'</div><div class="s-foot"><b>'+items.length+'</b> funis · imposto ×1,1385 incluso</div></div>'
-      +'<div class="stat-card"><div class="s-lab">Captação (leads)</div><div class="s-val">'+intf(capt)+'</div><div class="s-foot">FORM7 + MTR</div></div>'
+      +'<div class="stat-card"><div class="s-lab">Captação (leads)</div><div class="s-val">'+intf(capt)+'</div><div class="s-foot">FORM7 + MTR + Café</div></div>'
       +(imrm?'<div class="stat-card"><div class="s-lab">Vendas · Imersão</div><div class="s-val">'+intf(imrm.purchases)+'</div><div class="s-foot">CPA '+(imrm.purchases?money0(imrm.spend/imrm.purchases):'—')+'</div></div>':'')
       +(aqm?'<div class="stat-card"><div class="s-lab">Alcance · Aquecimento'+(isTudo?'':' (aprox.)')+'</div><div class="s-val">'+intf(aqm.reach)+'</div><div class="s-foot">'+(aqm.impr?'Freq '+nf1.format(dv(aqm.impr,aqm.reach))+'x':'')+'</div></div>':'')
       +'</div>';
@@ -1215,7 +1398,7 @@ function mountGeral(){
   function periodsHTML(){ return PRESETS.filter(function(p){return p.k!=='leads';}).map(function(p){return '<button data-k="'+p.k+'" class="pbtn">'+p.label+'</button>';}).join('')+'<span class="daterange" id="geral-daterange"><span class="dr-l">De</span> <input type="date" id="geral-dtDe" min="'+minDate+'" max="'+maxDate+'"> <span class="dr-l">até</span> <input type="date" id="geral-dtAte" min="'+minDate+'" max="'+maxDate+'"></span>'; }
   function syncPeriodUI(){ var rng=rangeFor(period); Array.prototype.forEach.call(q('periods').querySelectorAll('.pbtn'),function(b){ b.classList.toggle('on', period===b.getAttribute('data-k')); }); var dr=q('daterange'); if(dr) dr.classList.toggle('on', period==='custom'); var de=q('dtDe'),ate=q('dtAte'); if(de&&ate){de.value=rng[0];ate.value=rng[1];} }
   document.getElementById('tab-geral').innerHTML=
-    '<div class="coverage">Visão <b>GERAL</b> · soma do <b>investimento dos funis desta dash</b> (FORM7 + MTR + Imersão + Aquecimento + Seguidores) · imposto ×1,1385 · use o filtro de data à direita — em <b>Tudo</b> usa o total de cada funil; recortes somam o diário (alcance vira aproximado)</div>'
+    '<div class="coverage">Visão <b>GERAL</b> · soma do <b>investimento dos funis desta dash</b> (FORM7 + MTR + Imersão + Aquecimento + Seguidores + Café) · imposto ×1,1385 · use o filtro de data à direita — em <b>Tudo</b> usa o total de cada funil; recortes somam o diário (alcance vira aproximado)</div>'
     +'<div class="subhead"><div style="font-size:13px;color:var(--ink2);font-weight:700">Geral</div><div class="periods" id="geral-periods"></div></div>'
     +'<div id="geral-body"></div>';
   q('periods').innerHTML=periodsHTML();
@@ -1228,6 +1411,9 @@ function mountGeral(){
 function el(id){ return document.getElementById(id); }
 el('updated').textContent = D.generatedAtBR || '—';
 el('taxf').textContent = nf4.format(D.taxMultiplier||1.1385);
+(function(){ var b=el('themeBtn'); if(!b)return; b.addEventListener('click',function(){ var r=document.documentElement, cur=r.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'), nx=cur==='dark'?'light':'dark'; r.setAttribute('data-theme',nx); try{localStorage.setItem('sala_theme',nx);}catch(e){} }); })();
+// esconde do menu as abas sem dados
+Array.prototype.forEach.call(document.querySelectorAll('.tabs.main .tab'),function(t){ var id=t.getAttribute('data-tab'); if((id==='cafe'&&!window.SALA_CAFE)||(id==='aquecimento'&&!D.aq)||(id==='seguidores'&&!D.seg)) t.style.display='none'; });
 
 if(!D.form7 && !D.mtr){
   el('tab-f7').innerHTML='<div class="coverage"><b>Sem dados.</b> Rode o build.ps1 para gerar o data.js.</div>';
@@ -1240,8 +1426,9 @@ if(!D.form7 && !D.mtr){
   else { el('tab-imersao').innerHTML='<div class="coverage"><b>Sem dados da Imersão.</b> Rode o build-imersao.ps1 (dados via MCP do Meta).</div>'; }
   if(D.aq){ mountAquecimento(); TABS.push('aquecimento'); }  // campanha de alcance (Meta MCP)
   if(D.seg){ mountSeguidores(); TABS.push('seguidores'); }   // visitas ao perfil (Meta MCP)
+  if(window.SALA_CAFE){ mountCafe(); TABS.push('cafe'); }   // funil CAFÉ (Meta MCP)
   mountGeral(); // visão geral (soma do gasto dos funis desta dash) — sempre por último (lê os totais já montados)
-  function activateTab(id){ if(TABS.indexOf(id)<0)id='geral'; Array.prototype.forEach.call(document.querySelectorAll('.tabs.main .tab'),function(x){x.classList.toggle('active',x.getAttribute('data-tab')===id);});
+  function activateTab(id){ if(TABS.indexOf(id)<0)id='geral'; var nt=document.getElementById('navToggle'); if(nt)nt.checked=false; var bt=document.querySelector('.tabs.main .tab[data-tab="'+id+'"] .nv'); if(bt&&el('ptitle'))el('ptitle').textContent=bt.firstChild.textContent.trim(); Array.prototype.forEach.call(document.querySelectorAll('.tabs.main .tab'),function(x){x.classList.toggle('active',x.getAttribute('data-tab')===id);});
     TABS.forEach(function(t){ el('tab-'+t).classList.toggle('hidden',t!==id); }); }
   function route(){ var raw=(location.hash||'').replace('#',''); var parts=raw.split('.'); var t=parts[0]; if(TABS.indexOf(t)<0)return; activateTab(t); if(parts[1]&&funnels[t]&&funnels[t].showSub)funnels[t].showSub(parts[1]); }
   Array.prototype.forEach.call(document.querySelectorAll('.tabs.main .tab'),function(t){ t.addEventListener('click',function(){ var id=t.getAttribute('data-tab'); activateTab(id); if(history.replaceState)history.replaceState(null,'','#'+id); }); });

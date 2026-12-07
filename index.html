@@ -5,52 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Sala | Giaco · Dashboard de Tráfego</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?t=20261106a">
+<script>try{var t=localStorage.getItem('sala_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="styles.css?t=20261207a">
 </head>
 <body>
-<div class="wrap">
+<div id="app">
+  <input type="checkbox" id="navToggle">
+  <label class="nav-overlay" for="navToggle"></label>
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-main">Giaco</div><div class="logo-sub">A Sala do Conselho</div></div>
+    <div class="sec">Dashboards</div>
+    <nav class="tabs main" id="mainTabs">
+      <button class="tab nav-item active" data-tab="geral"><span class="ic">◱</span><span class="nv">Geral <small>todos da dash</small></span></button>
+      <button class="tab nav-item" data-tab="f7"><span class="ic">◨</span><span class="nv">FORM7 <small>captação · form ABI</small></span></button>
+      <button class="tab nav-item" data-tab="mtr"><span class="ic">◧</span><span class="nv">MTR <small>captação · perfil</small></span></button>
+      <button class="tab nav-item" data-tab="cafe"><span class="ic">☕</span><span class="nv">Café <small>captação · Meta MCP</small></span></button>
+      <button class="tab nav-item" data-tab="imersao"><span class="ic">◩</span><span class="nv">Imersão <small>vendas · Meta MCP</small></span></button>
+      <button class="tab nav-item" data-tab="aquecimento"><span class="ic">◎</span><span class="nv">Aquecimento <small>alcance · Meta MCP</small></span></button>
+      <button class="tab nav-item" data-tab="seguidores"><span class="ic">◉</span><span class="nv">Seguidores <small>perfil · Meta MCP</small></span></button>
+    </nav>
+    <div class="foot">Somente leitura · planilhas atualizam ~30 min<br>Meta MCP: atualização manual</div>
+  </aside>
 
-  <header class="top">
-    <div class="brand">
-      <div class="logo">
-        <span class="logo-mark">SG</span>
-        <span class="logo-word"><span class="logo-sala">Sala</span> <span class="logo-giaco">Giaco</span></span>
-      </div>
-      <div class="brand-tag">Sala do Conselho · Captação FORM7 · Meta Ads</div>
+  <div class="main-area">
+    <div class="topbar">
+      <label class="ham" for="navToggle" title="Menu">☰</label>
+      <div class="ptitle" id="ptitle">Geral</div>
+      <div class="sep"></div>
+      <button class="btn" id="themeBtn" title="Alternar tema claro/escuro">◐ Tema</button>
+      <div class="spacer"></div>
+      <div class="updated">Atualizado <b id="updated">—</b><br><span class="live">● ao vivo</span> · imposto Meta ×<b id="taxf">1,1385</b></div>
     </div>
-    <div class="top-right">
-      <div class="updated">Atualizado <b id="updated">—</b><span class="live">● ao vivo</span></div>
-      <div class="brand-sub">FORM7 · Leadscore ABI</div>
+
+    <div class="page-content">
+      <section class="funnel-tab" id="tab-geral"></section>
+      <section class="funnel-tab hidden" id="tab-f7"></section>
+      <section class="funnel-tab hidden" id="tab-mtr"></section>
+      <section class="funnel-tab hidden" id="tab-cafe"></section>
+      <section class="funnel-tab hidden" id="tab-imersao"></section>
+      <section class="funnel-tab hidden" id="tab-aquecimento"></section>
+      <section class="funnel-tab hidden" id="tab-seguidores"></section>
+      <footer class="foot-note">Sala | Giaco · painel de performance · dados agregados, somente leitura · imposto Meta incluso no investimento e nas métricas</footer>
     </div>
-  </header>
-
-  <nav class="tabs main" id="mainTabs">
-    <button class="tab active" data-tab="geral"><span class="tdot"></span>Geral <small>visão · funis da dash</small></button>
-    <button class="tab" data-tab="f7"><span class="tdot"></span>FORM7 <small>captação · form ABI</small></button>
-    <button class="tab" data-tab="mtr"><span class="tdot"></span>MTR <small>captação · perfil</small></button>
-    <button class="tab" data-tab="imersao"><span class="tdot"></span>Imersão <small>vendas · Meta MCP</small></button>
-    <button class="tab" data-tab="aquecimento"><span class="tdot"></span>Aquecimento <small>alcance · Meta MCP</small></button>
-    <button class="tab" data-tab="seguidores"><span class="tdot"></span>Seguidores <small>perfil · Meta MCP</small></button>
-  </nav>
-
-  <section class="funnel-tab" id="tab-geral"></section>
-  <section class="funnel-tab hidden" id="tab-f7"></section>
-  <section class="funnel-tab hidden" id="tab-mtr"></section>
-  <section class="funnel-tab hidden" id="tab-imersao"></section>
-  <section class="funnel-tab hidden" id="tab-aquecimento"></section>
-  <section class="funnel-tab hidden" id="tab-seguidores"></section>
-
-  <footer class="foot">
-    <span>Sala | Giaco · Painel de Performance · dados agregados, somente leitura · imposto Meta ×<b id="taxf">1,1385</b> incluso no investimento e nas métricas · Leadscore por funil (mesmos parâmetros de qualificação)</span>
-  </footer>
+  </div>
 </div>
 
-<script src="data.js?t=20261106a"></script>
-<script src="data-imersao.js?t=20261106a"></script>
-<script src="data-mcp.js?t=20261106a"></script>
-<script src="app.js?t=20261106a"></script>
+<script src="data.js?t=20261207a"></script>
+<script src="data-imersao.js?t=20261207a"></script>
+<script src="data-mcp.js?t=20261207a"></script>
+<script src="data-cafe.js?t=20261207a"></script>
+<script src="app.js?t=20261207a"></script>
 </body>
 </html>
