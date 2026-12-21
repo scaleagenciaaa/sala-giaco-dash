@@ -2,8 +2,8 @@
    sala = FORM7 (planilhas, data-sala.js · window.DASH_SALA)
    cafe = Café  (Meta via MCP, data-cafe.js · window.DASH_CAFE) */
 const FUNNELS = {
-  sala:{key:'sala', name:'Sala do Conselho · FORM7', sub:'A Sala do Conselho · FORM7', data:window.DASH_SALA, conv:'ConvForm', lpv:false, preset:'mes'},
-  cafe:{key:'cafe', name:'Café', sub:'Café · Meta MCP', data:window.DASH_CAFE, conv:'Conversão', lpv:true, preset:'todo'},
+  sala:{key:'sala', name:'Sala do Conselho · FORM7', sub:'A Sala do Conselho · FORM7', data:window.DASH_SALA, conv:'ConvForm', lpv:false, qlf:true, preset:'mes'},
+  cafe:{key:'cafe', name:'Café', sub:'Café · Meta MCP', data:window.DASH_CAFE, conv:'Conversão', lpv:true, qlf:false, preset:'todo'},
 };
 let FUN = FUNNELS.sala, DATA = FUN.data, LEADS = DATA.leads, META = DATA.meta, B = DATA.build;
 let TAX = B.tax_factor || 1.0;   // imposto da mídia paga (Meta Ads) — toggle "Imposto Meta"
@@ -67,30 +67,34 @@ const metaActive  = ()=> META.filter(m=>dateActive(m.d));
 /* lp = Landing Page Views (só Café/site) · cd = denominador da conversão:
    Sala (form nativo) = cliques · Café = LPV na campanha de site + cliques na de formulário. */
 const cdOf=r=>(r.cd!=null?r.cd:r.cl);
+/* LEAD QUALIFICADO (Sala): respondeu "tenho o valor disponível e estou pronto para
+   investir" na pergunta do investimento de R$ 17.500 (nota A no build). */
+const isQ=l=>l.tier==='A';
 function derive(a){
   const g=a.sp*taxf(), lp=a.lp||0, cd=(a.cd!=null?a.cd:a.cl);
   return {gasto:g, impr:a.im, reach:a.rc, clicks:a.cl, leads:a.leads, lpv:lp,
     cpm:a.im?g/a.im*1000:null, freq:a.rc?a.im/a.rc:null,
     ctr:a.im?a.cl/a.im:null, cpc:a.cl?g/a.cl:null,
     cr:a.cl&&lp?lp/a.cl:null, cplpv:lp?g/lp:null,
-    conv:cd?a.leads/cd:null, cpl:(a.leads&&a.sp>0)?g/a.leads:null};
+    conv:cd?a.leads/cd:null, cpl:(a.leads&&a.sp>0)?g/a.leads:null,
+    qlf:a.q||0, tq:a.leads?(a.q||0)/a.leads:null, cpq:(a.q&&a.sp>0)?g/a.q:null};
 }
 function buildAgg(fL,fM,dim){
   const m={};
-  const get=k=>m[k]||(m[k]={sp:0,im:0,rc:0,cl:0,lp:0,cd:0,leads:0});
+  const get=k=>m[k]||(m[k]={sp:0,im:0,rc:0,cl:0,lp:0,cd:0,leads:0,q:0});
   fM.forEach(r=>{const a=get(r[dim]); a.sp+=r.sp; a.im+=r.im; a.rc+=r.rc; a.cl+=r.cl; a.lp+=(r.lp||0); a.cd+=cdOf(r);});
-  fL.forEach(r=>{const a=get(r[dim]); a.leads+=1;});
+  fL.forEach(r=>{const a=get(r[dim]); a.leads+=1; if(isQ(r)) a.q+=1;});
   return m;
 }
 function totals(fL,fM){
   let sp=0,im=0,rc=0,cl=0,lp=0,cd=0; fM.forEach(r=>{sp+=r.sp;im+=r.im;rc+=r.rc;cl+=r.cl;lp+=(r.lp||0);cd+=cdOf(r);});
-  return {sp, im, rc, cl, lp, cd, leads:fL.length};
+  return {sp, im, rc, cl, lp, cd, leads:fL.length, q:fL.filter(isQ).length};
 }
 /* agregação diária do par (leads, mídia) */
 function daily(fL,fM){
-  const days={}; const g=d=>days[d]||(days[d]={d, sp:0,im:0,rc:0,cl:0,lp:0,cd:0,leads:0});
+  const days={}; const g=d=>days[d]||(days[d]={d, sp:0,im:0,rc:0,cl:0,lp:0,cd:0,leads:0,q:0});
   fM.forEach(r=>{if(!r.d)return; const a=g(r.d); a.sp+=r.sp; a.im+=r.im; a.rc+=r.rc; a.cl+=r.cl; a.lp+=(r.lp||0); a.cd+=cdOf(r);});
-  fL.forEach(r=>{if(!r.d)return; const a=g(r.d); a.leads+=1;});
+  fL.forEach(r=>{if(!r.d)return; const a=g(r.d); a.leads+=1; if(isQ(r)) a.q+=1;});
   return Object.values(days).sort((a,b)=>a.d<b.d?-1:1);
 }
 
@@ -244,7 +248,7 @@ function renderTable(cfg){
 }
 /* Heatmap por coluna: cor FIXA por métrica (definida em identidade-visual.css),
    só a OPACIDADE varia com o valor (maior valor = mais vibrante). */
-const HEAT_HUE={gasto:'--heat-gasto', leads:'--heat-leads'};
+const HEAT_HUE={gasto:'--heat-gasto', leads:'--heat-leads', mqls:'--heat-mqls'};
 function heat(v,lo,hi,kind){
   if(v==null||!isFinite(v)||!HEAT_HUE[kind]) return 'transparent';
   // hi===lo (só 1 dia com valor, ou todos iguais): intensidade máxima, em vez
@@ -289,7 +293,9 @@ function funnelSteps(t){
   ];
   // Café: campanha de site tem Landing Page View (connect rate = LPV/cliques)
   if(FUN.lpv) st.push(['Page Views (LPV)', intf(t.lp), [['Connect rate',pct(dv.cr)],['Custo/LPV',brl(dv.cplpv)]]]);
-  st.push(['Leads', intf(t.leads), [['CPL',brl(dv.cpl)],[FUN.conv,pct(dv.conv)]], false, 'hl-lead']);
+  st.push(['Leads', intf(t.leads), [['CPL',brl(dv.cpl)],[FUN.conv,pct(dv.conv)]], false, FUN.qlf?'':'hl-lead']);
+  // Sala: etapa final = LEAD QUALIFICADO (tem os R$ 17.500 e está pronto p/ investir)
+  if(FUN.qlf) st.push(['Leads qualificados', intf(t.q), [['CPL Qualif.',brl(dv.cpq)],['% Qualif.',pct(dv.tq)]], false, 'hl-mql']);
   return st;
 }
 
@@ -306,12 +312,18 @@ function comboChart(id, d){
   destroy(id); const el=document.getElementById(id); if(!el) return;
   const labels=d.map(x=>x.d.slice(5)), mut=cmuted(), gr=cgrid();
   const cLeads=cvar('--chart-leads'), cGasto=cvar('--chart-gasto'), cCpl=cvar('--chart-cpl')||cink();
-  charts[id]=new Chart(el,{
-    data:{labels, datasets:[
+  const ds=[
       {type:'bar',label:'Leads',data:d.map(x=>x.leads),backgroundColor:cLeads,yAxisID:'y',borderRadius:3,order:3},
       {type:'line',label:'Gasto',data:d.map(x=>+(x.sp*taxf()).toFixed(2)),borderColor:cGasto,backgroundColor:cGasto,yAxisID:'y1',borderWidth:2,pointRadius:2,tension:.25,order:1},
       {type:'line',label:'CPL',data:d.map(cplOf),borderColor:cCpl,backgroundColor:cCpl,yAxisID:'y1',borderWidth:2,pointRadius:2,spanGaps:true,tension:.25,order:0},
-    ]},
+  ];
+  if(FUN.qlf){   // Sala: lead qualificado (pronto p/ investir os R$ 17.500)
+    const cQ=cvar('--chart-mqls'), cCpq=cvar('--chart-cpmql');
+    ds.splice(1,0,{type:'bar',label:'Qualificados',data:d.map(x=>x.q||0),backgroundColor:cQ,yAxisID:'y',borderRadius:3,order:2});
+    ds.push({type:'line',label:'CPL Qualif.',data:d.map(x=>(x.q&&x.sp>0)?+((x.sp*taxf())/x.q).toFixed(2):null),borderColor:cCpq,backgroundColor:cCpq,yAxisID:'y1',borderWidth:2,pointRadius:2,spanGaps:true,tension:.25,order:0,borderDash:[5,4]});
+  }
+  charts[id]=new Chart(el,{
+    data:{labels, datasets:ds},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{labels:{color:cink(),boxWidth:10,usePointStyle:true,font:{size:11}}},
         tooltip:{callbacks:{label:c=>{const v=c.raw; return c.dataset.label+': '+(c.dataset.yAxisID==='y1'?brl(v):intf(v));}}}},
@@ -497,6 +509,23 @@ function renderGeralCore(ids){
     k2[5]={label:'Custo por LPV',val:brl(dv.cplpv),aux:intf(t.lp)+' LPV · connect rate '+pct(dv.cr)};
     k2[7]={label:'Leads site × form',val:intf(nSite)+' × '+intf(nForm),aux:'Teste inicial (site) × Teste lead ads (form)'};
   }
+  if(FUN.qlf){
+    // Sala: visão de LEAD QUALIFICADO (pronto p/ investir os R$ 17.500) — 4 cards no topo
+    let bestQ=null, topQ=null, bestCampQ=null;
+    Object.entries(adAgg).forEach(([ad,a])=>{
+      if(a.q>0&&(topQ==null||a.q>topQ.m)) topQ={ad,m:a.q};
+      if(a.q>0&&a.sp>0){ const c=(a.sp*taxf())/a.q; if(bestQ==null||c<bestQ.v) bestQ={ad,v:c,q:a.q}; }
+    });
+    Object.entries(buildAgg(fL,fM,'camp')).forEach(([camp,a])=>{
+      if(a.q>0&&a.sp>0){ const c=(a.sp*taxf())/a.q; if(bestCampQ==null||c<bestCampQ.v) bestCampQ={camp,v:c,q:a.q}; } });
+    const QP='Qualif.';
+    k2.unshift(
+      {label:'Qualificados por dia (média)',pill:QP,val:numf(t.q/nDays),aux:intf(t.q)+' de '+intf(t.leads)+' leads ('+pct(dv.tq)+')'},
+      {label:'Melhor CPL Qualif. (anúncio)',pill:QP,val:bestQ?brl(bestQ.v):'-',aux:bestQ?adShort(bestQ.ad)+' · '+intf(bestQ.q)+' qualif.':'—'},
+      {label:'Top anúncio (qualificados)',pill:QP,val:topQ?intf(topQ.m):'-',aux:topQ?adShort(topQ.ad):'—'},
+      {label:'Melhor CPL Qualif. (campanha)',pill:QP,val:bestCampQ?brl(bestCampQ.v):'-',aux:bestCampQ?adShort(bestCampQ.camp.split('|').map(s=>s.trim()).filter(Boolean).slice(-2).join(' · '))+' · '+intf(bestCampQ.q)+' qualif.':'—'},
+    );
+  }
   document.getElementById(ids.kpis2).innerHTML=k2.map(kpiCard).join('');
   comboChart(ids.combo, dd);
   // distribuição: contagem de leads por uma dimensão do lead
@@ -592,7 +621,7 @@ function adRowCells(ad,a,struct){
   const d=derive(a);
   return {ad, camp:struct.camp, adset:struct.adset,
     gasto:d.gasto, im:a.im, cpm:d.cpm, rc:a.rc, freq:d.freq,
-    cl:a.cl, ctr:d.ctr, cpc:d.cpc, lp:a.lp||0, cr:d.cr, leads:a.leads, cpl:d.cpl, conv:d.conv,
+    cl:a.cl, ctr:d.ctr, cpc:d.cpc, lp:a.lp||0, cr:d.cr, leads:a.leads, cpl:d.cpl, conv:d.conv, qlf:d.qlf, tq:d.tq, cpq:d.cpq,
     _cpl:d.cpl, status:null};   // valor cru p/ colorir vs meta
 }
 /* status do anúncio (Top Anúncios) vs. meta de CPL do painel. Sem amostra
@@ -621,7 +650,7 @@ function relRenderAdTable(id,list){
     {key:'gasto',label:'Gasto',type:'brl'},{key:'im',label:'Impr.',type:'int'},{key:'cpm',label:'CPM',type:'brl'},
     {key:'rc',label:'Alcance',type:'int'},{key:'freq',label:'Freq.',type:'num2'},
     {key:'cl',label:'Cliques',type:'int'},{key:'ctr',label:'CTR',type:'pct'},{key:'cpc',label:'CPC',type:'brl'},...lpvCols(),
-    {key:'leads',label:'Leads',type:'int'},{key:'cpl',label:'CPL',type:'brl'},{key:'conv',label:FUN.conv,type:'pct'},
+    {key:'leads',label:'Leads',type:'int'},{key:'cpl',label:'CPL',type:'brl'},{key:'conv',label:FUN.conv,type:'pct'},...qCols(),
   ];
   const rows=list.map(item=>{
     const cells=adRowCells(item.ad,item.a,item.struct);
@@ -784,16 +813,18 @@ function renderRelatorio(){
 /* colunas padrão das tabelas de heatmap por dia (mesma ordem do template:
    Data · Dia · Gasto · CPM · <etapa intermediária> · conversão · Leads · CPL) */
 const lpvCols=()=>FUN.lpv?[{key:'lp',label:'LPV',type:'int'},{key:'cr',label:'Connect',type:'pct'}]:[];
+/* Sala: colunas de LEAD QUALIFICADO (pronto p/ investir os R$ 17.500) */
+const qCols=()=>FUN.qlf?[{key:'qlf',label:'Qualif.',type:'int',heat:'mqls'},{key:'tq',label:'% Qualif.',type:'pct'},{key:'cpq',label:'CPL Qualif.',type:'brl'}]:[];
 const dailyCols=()=>[
   {key:'date',label:'Data',type:'date'},{key:'wd',label:'Dia',type:'dim',w:70},
   {key:'gasto',label:'Gasto',type:'brl',heat:'gasto'},{key:'cpm',label:'CPM',type:'brl'},
   {key:'freq',label:'Freq.',type:'num2'},{key:'ctr',label:'CTR',type:'pct'},{key:'cpc',label:'CPC',type:'brl'},...lpvCols(),
   {key:'conv',label:FUN.conv,type:'pct'},
-  {key:'leads',label:'Leads',type:'int',heat:'leads'},{key:'cpl',label:'CPL',type:'brl'},
+  {key:'leads',label:'Leads',type:'int',heat:'leads'},{key:'cpl',label:'CPL',type:'brl'},...qCols(),
 ];
 function dailyCells(x,d,isTotal){
   return {date:isTotal?null:x.d, wd:isTotal?'':weekday(x.d), gasto:d.gasto, cpm:d.cpm, freq:d.freq,
-    ctr:d.ctr, cpc:d.cpc, lp:x.lp||0, cr:d.cr, conv:d.conv, leads:x.leads, cpl:d.cpl};
+    ctr:d.ctr, cpc:d.cpc, lp:x.lp||0, cr:d.cr, conv:d.conv, leads:x.leads, cpl:d.cpl, qlf:d.qlf, tq:d.tq, cpq:d.cpq};
 }
 
 /* ---------------- PAGE 2: Meta Ads ---------------- */
@@ -830,13 +861,13 @@ function renderMeta(){
   // sem gasto não há CPL; sem lead o CPL é indefinido)
   const adAggM=buildAgg(fL,fM,'ad');
   const topCplRows=Object.entries(adAggM).filter(([,a])=>a.sp>0&&a.leads>0).map(([ad,a])=>{const d=derive(a);
-    return {k:ad, cells:{dim:ad,gasto:d.gasto,cl:a.cl,leads:a.leads,conv:d.conv,cpl:d.cpl}, _ord:d.cpl};})
+    return {k:ad, cells:{dim:ad,gasto:d.gasto,cl:a.cl,leads:a.leads,conv:d.conv,cpl:d.cpl,qlf:d.qlf,cpq:d.cpq}, _ord:d.cpl};})
     .sort((a,b)=>a._ord-b._ord).slice(0,10);
   // sem fit: largura automática por coluna + scroll horizontal dentro do próprio card
   renderTable({id:'mTopCpl', center:true,
     cols:[{key:'dim',label:'Anúncios',type:'dim',big:true},{key:'leads',label:'Leads',type:'int'},
       {key:'cpl',label:'CPL',type:'brl'},{key:'gasto',label:'Gasto',type:'brl'},
-      {key:'cl',label:'Cliques',type:'int'},{key:'conv',label:FUN.conv,type:'pct'}],
+      {key:'cl',label:'Cliques',type:'int'},{key:'conv',label:FUN.conv,type:'pct'},...(FUN.qlf?[{key:'qlf',label:'Qualif.',type:'int'},{key:'cpq',label:'CPL Qualif.',type:'brl'}]:[])],
     rows:topCplRows});
 
   const dl=dMeta.slice().reverse();
@@ -857,11 +888,11 @@ function renderMeta(){
     {key:'rc',label:'Alcance',type:'int'},{key:'freq',label:'Freq.',type:'num2'},
     {key:'cl',label:'Cliques',type:'int'},{key:'ctr',label:'CTR',type:'pct'},{key:'cpc',label:'CPC',type:'brl'},...lpvCols(),
     {key:'conv',label:FUN.conv,type:'pct'},
-    {key:'leads',label:'Leads',type:'int'},{key:'cpl',label:'CPL',type:'brl'},
+    {key:'leads',label:'Leads',type:'int'},{key:'cpl',label:'CPL',type:'brl'},...qCols(),
   ];
   const hcells=(k,a)=>{const d=derive(a);
     return {dim:k,gasto:d.gasto,im:a.im,cpm:d.cpm,rc:a.rc,freq:d.freq,cl:a.cl,ctr:d.ctr,cpc:d.cpc,lp:a.lp||0,cr:d.cr,
-      conv:d.conv,leads:a.leads,cpl:d.cpl};};
+      conv:d.conv,leads:a.leads,cpl:d.cpl,qlf:d.qlf,tq:d.tq,cpq:d.cpq};};
   function hierRows(map){ return Object.entries(map).map(([k,a])=>({k, cells:hcells(k,a)})); }
   function totRowOf(tt){ return hcells(null,tt); }
   const Sc=metaScope('C'), Sa=metaScope('A'), Sd=metaScope('D');
@@ -885,7 +916,7 @@ function renderMeta(){
 
   // lista de leads do período (todos de mídia paga — ver build.py)
   const q=fL.slice().sort((a,b)=>(a.d<b.d?1:a.d>b.d?-1:0));
-  document.getElementById('qCount').textContent=q.length+' leads';
+  document.getElementById('qCount').textContent=q.length+' leads'+(FUN.qlf?' · '+q.filter(isQ).length+' qualificados':'');
   if(FUN.key==='cafe'){   // MCP: sem dados pessoais -> data + estrutura do anúncio
     renderTable({id:'tLeads',
       cols:[{key:'d',label:'Data',type:'date'},{key:'camp',label:'Campanha',type:'dim',big:true},
@@ -894,11 +925,11 @@ function renderMeta(){
     return;
   }
   renderTable({id:'tLeads',
-    cols:[{key:'d',label:'Data',type:'date'},{key:'nm',label:'Nome',type:'dim'},
+    cols:[{key:'d',label:'Data',type:'date'},{key:'nm',label:'Nome',type:'dim'},{key:'qf',label:'Invest. R$ 17,5 mil',type:'dim',w:190},
       {key:'perfil',label:'Perfil profissional',type:'dim'},{key:'area',label:'Área de atuação',type:'dim'},
       {key:'plat',label:'Plataforma',type:'dim'},{key:'ad',label:'Anúncio',type:'dim'},
       {key:'camp',label:'Campanha',type:'dim',big:true},{key:'em',label:'E‑mail',type:'dim',w:200},{key:'ph',label:'Telefone',type:'dim',w:110}],
-    rows:q.map((l,i)=>({k:'l'+i, cells:{d:l.d,nm:l.nm,perfil:l.perfil,area:l.area,plat:l.plat,ad:l.ad,camp:l.camp,em:l.em,ph:l.ph}}))});
+    rows:q.map((l,i)=>({k:'l'+i, cells:{d:l.d,nm:l.nm,qf:({A:'✅ Qualificado · tem o valor',B:'Interesse · precisa entender',E:'Sem condições agora'})[l.tier]||'—',perfil:l.perfil,area:l.area,plat:l.plat,ad:l.ad,camp:l.camp,em:l.em,ph:l.ph}}))});
 }
 
 /* ---------------- date presets ---------------- */
