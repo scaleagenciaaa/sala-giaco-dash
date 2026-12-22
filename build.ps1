@@ -372,6 +372,43 @@ $qMtrCsv=Join-Path $dataDir 'q_mtr.csv'; $lMtrCsv=Join-Path $dataDir 'leads_mtr.
 Get-Sheet      $MASTER      $MTR_Q_GID  $qMtrCsv   # MTR QUERIES
 Get-Sheet      $MTR_L_ID    $MTR_L_GID  $lMtrCsv   # MTR leads
 
+# --- Complemento das QUERIES do FORM7 com campanhas que geram lead no form FORM7 mas NAO entram na aba de queries
+#     (o nome nao tem "FORM7" -> a planilha nao puxa). Dados do Meta via MCP (gasto CRU, anuncio x dia).
+#     So entra se a campanha AINDA nao existir na aba (se passar a vir, nao duplica).
+#     [day, campaign, adset, ad, spend, impr, reach, clicks]
+$F7_Q_EXTRA = @(
+  # SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS (id 52617926411385, PAUSADA em 18/12; total R$ 163,33 / 6 leads)
+  @('2026-12-17','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD102_VIDEO_SDC_STORY_TEMPO_NAO_TORNA_CONSELHEIRO (1).mp4',36.35,260,255,8),
+  @('2026-12-18','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD102_VIDEO_SDC_STORY_TEMPO_NAO_TORNA_CONSELHEIRO (1).mp4',73.50,477,449,3),
+  @('2026-12-17','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD101_VIDEO_SDC_STORY_DIFERENCA_CONSELHO_MENTORIA (1).mp4',8.11,51,47,0),
+  @('2026-12-18','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD101_VIDEO_SDC_STORY_DIFERENCA_CONSELHO_MENTORIA (1).mp4',0.14,2,2,0),
+  @('2026-12-17','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD100_VIDEO_SDC_STORY_VENDE_CONSELHO_ENTREGA_MENTORIA (1).mp4',5.38,27,27,1),
+  @('2026-12-18','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD100_VIDEO_SDC_STORY_VENDE_CONSELHO_ENTREGA_MENTORIA (1).mp4',1.25,5,5,1),
+  @('2026-12-17','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD111_VIDEO_SDC - NINGUEM_VIRA_CONSELHEIRO_3DIAS_V2',2.29,15,15,1),
+  @('2026-12-17','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD106_VIDEO_SDC - CONTRATANDO_MENTORIA_CONSELHO',6.92,46,44,0),
+  @('2026-12-18','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD106_VIDEO_SDC - CONTRATANDO_MENTORIA_CONSELHO',0.14,1,1,0),
+  @('2026-12-17','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD113_VIDEO_SDC - KEPLER_CONTEUDO',16.70,135,129,4),
+  @('2026-12-18','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD113_VIDEO_SDC - KEPLER_CONTEUDO',0.97,16,16,0),
+  @('2026-12-17','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD112_VIDEO_SDC - KEPLER_DEPOIMENTO',11.16,115,103,2),
+  @('2026-12-18','SDC | E2-CAP | P2-FRIO | LEAD | CBO | 2026-12-17 | NOVOS ADS','AUTO | ALL | 23 a 64 | BR | ABERTO','AD112_VIDEO_SDC - KEPLER_DEPOIMENTO',0.42,4,4,0)
+)
+if($F7_Q_EXTRA.Count -gt 0){
+  $qx=@(Read-Csv $qF7Csv); $qxh=$qx[0]
+  $iD=HdrLike $qxh 'Day'; $iC=HdrLike $qxh 'Campaign Name'; $iS=HdrLike $qxh 'Ad Set Name'; $iA=HdrLike $qxh 'Ad Name'
+  $iSp=HdrLike $qxh 'Amount Spent'; $iIm=HdrLike $qxh 'Impressions'; $iRc=HdrLike $qxh 'Reach'; $iCk=HdrLike $qxh 'Link Clicks'
+  $have=@{}; foreach($r in $qx[1..($qx.Count-1)]){ $have[(Field $r $iC)]=1 }
+  $q2=[string][char]34; $add=New-Object System.Collections.Generic.List[string]; $nAdd=0
+  foreach($e in $F7_Q_EXTRA){
+    if($have.ContainsKey($e[1])){ continue }
+    $cells=New-Object string[] $qxh.Count
+    $cells[$iD]=$e[0]; $cells[$iC]=$e[1]; $cells[$iS]=$e[2]; $cells[$iA]=$e[3]
+    $cells[$iSp]=([double]$e[4]).ToString('0.00',[Globalization.CultureInfo]::InvariantCulture).Replace('.',',')
+    $cells[$iIm]=[string]$e[5]; if($iRc -ge 0){ $cells[$iRc]=[string]$e[6] }; if($iCk -ge 0){ $cells[$iCk]=[string]$e[7] }
+    $add.Add((($cells | ForEach-Object { $q2+([string]$_).Replace($q2,$q2+$q2)+$q2 }) -join ',')); $nAdd++
+  }
+  if($nAdd -gt 0){ [IO.File]::AppendAllText($qF7Csv, ("`n"+($add -join "`n")), [Text.UTF8Encoding]::new($false)); Write-Host "  + $nAdd linhas de midia complementares (campanhas fora da aba de queries)" }
+}
+
 Write-Host "Processando FORM7 (form ABI, leadscore pelo investimento)..."
 $f7 = Build-Funnel $qF7Csv @($lF7Csv) 'f7'
 # --- override de gasto exibido por dia (ex.: 15/09 so investiu R$76,80) ---
