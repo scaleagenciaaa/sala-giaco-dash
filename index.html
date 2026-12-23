@@ -487,7 +487,7 @@
   .rel-wa-box{white-space:pre-wrap; word-break:break-word; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.55; margin:0; user-select:all; color:var(--ink)}
 
   /* ---- Sala | Giaco: 2 funis (Sala FORM7 · Café) no mesmo layout ---- */
-  body[data-funnel="sala"] .fn-cafe, body[data-funnel="cafe"] .fn-sala{display:none !important}
+  body[data-funnel="sala"] .fn-cafe, body[data-funnel="cafe"] .fn-sala, body[data-funnel="seg"] .fn-sala, body[data-funnel="seg"] .fn-cafe, body:not([data-funnel="seg"]) .fn-seg{display:none !important}
   .sidebar .nav-item{text-decoration:none}
   .sidebar .sec .sec-badge{opacity:1}
   .sidebar .nav-item.ext{font-size:12.5px; color:#9ea1b3}
@@ -508,9 +508,13 @@
     <div class="nav-item" data-funnel="cafe" data-page="geral"><span class="ic">◱</span> Visão Geral</div>
     <div class="nav-item" data-funnel="cafe" data-page="meta"><span class="ic">◨</span> Meta Ads</div>
     <div class="nav-item" data-funnel="cafe" data-page="rel"><span class="ic">▤</span> Insights de IA</div>
+    <div class="sec">Funil Seguidores</div>
+    <div class="nav-item" data-funnel="seg" data-page="geral"><span class="ic">◱</span> Visão Geral</div>
+    <div class="nav-item" data-funnel="seg" data-page="meta"><span class="ic">◨</span> Meta Ads</div>
+    <div class="nav-item" data-funnel="seg" data-page="rel"><span class="ic">▤</span> Insights de IA</div>
     <div class="sec">Outros funis</div>
     <a class="nav-item ext" href="outros.html"><span class="ic">↗</span><span>Visão anterior<small>MTR · Imersão · Aquecimento · Seguidores</small></span></a>
-    <div class="foot"><span class="fn-sala">Sala: planilhas · atualiza ~30 min</span><span class="fn-cafe">Café: Meta MCP · atualização manual</span><br><span id="buildFoot"></span></div>
+    <div class="foot"><span class="fn-sala">Sala: planilhas · atualiza ~30 min</span><span class="fn-cafe">Café: Meta MCP · atualização manual</span><span class="fn-seg">Seguidores: Meta MCP · atualização manual</span><br><span id="buildFoot"></span></div>
   </aside>
 
   <div class="main-area">
@@ -558,6 +562,7 @@
           <div class="card"><div class="funnel" id="geralFunnel"></div>
             <p class="note fn-sala">Formulário <b>nativo do Meta</b> (Lead Ad): não há landing page, por isso o funil passa por <b>Alcance</b> (Frequência = Impressões ÷ Alcance) e a conversão é <b>ConvForm = Leads ÷ Cliques</b>. Entram os leads da planilha <b>SDC‑FORM7</b> (testes da agência e do Meta descartados). <b>Lead qualificado</b> = respondeu <b>“tenho o valor disponível e estou pronto para investir”</b> na pergunta do investimento de R$ 17.500.</p>
             <p class="note fn-cafe">Funil <b>Café</b> puxado <b>via MCP do Meta</b> (conta CA 01 · Giacobelli), 2 campanhas: <b>Teste inicial</b> (leads no <b>site</b> → conversão = Leads ÷ LPV) e <b>Teste lead ads</b> (formulário <b>nativo</b> → conversão = Leads ÷ Cliques). Leads = contagem do Meta por anúncio/dia.</p>
+            <p class="note fn-seg">Funil <b>Seguidores</b> puxado <b>via MCP do Meta</b> (conta CA 01 · Giacobelli), campanha <b>GIACO | ENG | P1-FRIO | 24-09-26 | C1</b> (engajamento → visitas ao perfil). <b>Visitas ao perfil</b> = resultado da campanha no Meta · <b>Seguidores</b> = seguidores do Instagram atribuídos aos anúncios · <b>Conv. Perfil</b> = Seguidores ÷ Visitas · <b>Tx Visita</b> = Visitas ÷ Cliques.</p>
           </div>
           <div class="panel">
             <div class="panel-chart"><h3>Evolução diária</h3><p class="hint">Leads (barras) · <span class="fn-sala">Qualificados (barras ciano) · </span>Gasto (linha vermelha) · CPL (linha)<span class="fn-sala"> · CPL Qualif. (tracejada)</span></p><div class="chart-box"><canvas id="gCombo"></canvas></div></div>
@@ -572,9 +577,9 @@
         <h2 class="sec-title">Distribuição de leads</h2>
         <div class="row4">
           <div class="card"><h3>Leads por conjunto</h3><p class="hint">Top 10 · Ad Set</p><div class="chart-box chart-sm"><canvas id="gAdset"></canvas></div></div>
-          <div class="card"><h3 class="fn-sala">Leads por perfil profissional</h3><h3 class="fn-cafe">Leads por campanha</h3><p class="hint"><span class="fn-sala">Resposta do formulário</span><span class="fn-cafe">Teste inicial (site) × Teste lead ads (form)</span></p><div class="chart-box chart-sm"><canvas id="gPerfil"></canvas></div></div>
-          <div class="card"><h3 class="fn-sala">Leads por plataforma</h3><h3 class="fn-cafe">Leads por dia da semana</h3><p class="hint"><span class="fn-sala">Instagram / Facebook</span><span class="fn-cafe">Dom → Sáb</span></p><div class="chart-box chart-sm"><canvas id="gPlat"></canvas></div></div>
-          <div class="card"><h3 class="fn-sala">Leads por área de atuação</h3><h3 class="fn-cafe">Leads por anúncio</h3><p class="hint"><span class="fn-sala">Top respostas</span><span class="fn-cafe">Top 10 · Ad Name</span></p><div class="chart-box chart-sm"><canvas id="gArea"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por perfil profissional</h3><h3 class="fn-cafe">Leads por campanha</h3><h3 class="fn-seg">Seguidores por conjunto</h3><p class="hint"><span class="fn-sala">Resposta do formulário</span><span class="fn-cafe">Teste inicial (site) × Teste lead ads (form)</span><span class="fn-seg">CTV 01 · 02 · 03</span></p><div class="chart-box chart-sm"><canvas id="gPerfil"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por plataforma</h3><h3 class="fn-cafe">Leads por dia da semana</h3><h3 class="fn-seg">Seguidores por dia da semana</h3><p class="hint"><span class="fn-sala">Instagram / Facebook</span><span class="fn-cafe">Dom → Sáb</span><span class="fn-seg">Dom → Sáb</span></p><div class="chart-box chart-sm"><canvas id="gPlat"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por área de atuação</h3><h3 class="fn-cafe">Leads por anúncio</h3><h3 class="fn-seg">Seguidores por anúncio</h3><p class="hint"><span class="fn-sala">Top respostas</span><span class="fn-cafe">Top 10 · Ad Name</span><span class="fn-seg">Ad Name</span></p><div class="chart-box chart-sm"><canvas id="gArea"></canvas></div></div>
         </div>
       </div>
 
@@ -583,26 +588,26 @@
         <h2 class="sec-title">Funil de tráfego pago (Meta Ads) &amp; combinação diária</h2>
         <div class="grid funnel-grid">
           <div class="card"><div class="funnel" id="metaFunnel"></div>
-            <p class="note"><b>Alcance</b> e <b>Impressões</b> vêm <span class="fn-sala">da aba Queries ‑ FORM7</span><span class="fn-cafe">do Meta (MCP, anúncio × dia)</span>; o Alcance é a soma das linhas diárias por anúncio (o Meta não deduplica entre dias/anúncios), então a <b>Frequência</b> aqui é uma média aproximada. Casamento leads × mídia exato por <b>Campanha · Conjunto · Anúncio</b>.</p>
+            <p class="note"><b>Alcance</b> e <b>Impressões</b> vêm <span class="fn-sala">da aba Queries ‑ FORM7</span><span class="fn-cafe">do Meta (MCP, anúncio × dia)</span><span class="fn-seg">do Meta (MCP, anúncio × dia)</span>; o Alcance é a soma das linhas diárias por anúncio (o Meta não deduplica entre dias/anúncios), então a <b>Frequência</b> aqui é uma média aproximada. Casamento leads × mídia exato por <b>Campanha · Conjunto · Anúncio</b>.</p>
           </div>
           <div class="panel">
             <div class="panel-chart"><h3>Combinação diária</h3><p class="hint">Leads (barras) · <span class="fn-sala">Qualificados (barras ciano) · </span>Gasto (linha vermelha) · CPL (linha)<span class="fn-sala"> · CPL Qualif. (tracejada)</span></p><div class="chart-box"><canvas id="mCombo"></canvas></div></div>
             <div class="tbl-wrap tbl-normal"><table class="dt" id="tDaily"></table></div>
-            <p class="note" style="padding:10px 15px 12px">Fonte: <span class="fn-sala">cruzamento Meta‑Ads × planilha de leads</span><span class="fn-cafe">Meta Ads via MCP (gasto, mídia e leads)</span>. Heatmap por coluna (Gasto · Leads<span class="fn-sala"> · Qualif.</span>) · último dia no topo · clique numa data para filtrar (Ctrl = várias). Valores em R$.</p>
+            <p class="note" style="padding:10px 15px 12px">Fonte: <span class="fn-sala">cruzamento Meta‑Ads × planilha de leads</span><span class="fn-cafe">Meta Ads via MCP (gasto, mídia e leads)</span><span class="fn-seg">Meta Ads via MCP (gasto, mídia, visitas ao perfil e seguidores)</span>. Heatmap por coluna (Gasto · Leads<span class="fn-sala"> · Qualif.</span>) · último dia no topo · clique numa data para filtrar (Ctrl = várias). Valores em R$.</p>
           </div>
         </div>
 
         <h2 class="sec-title">Indicadores por dia</h2>
         <div class="ind-grid">
           <div class="card"><h3>CPM e CTR por dia</h3><p class="hint">CPM (esq.) · CTR (%, dir.)</p><div class="chart-box"><canvas id="mIndCpmCtr"></canvas></div></div>
-          <div class="card"><h3><span class="conv-lbl">ConvForm</span> e CPC por dia</h3><p class="hint"><span class="fn-sala">ConvForm = Leads/Cliques</span><span class="fn-cafe">Conversão = Leads/LPV (site) + Leads/Cliques (form)</span> (%, esq.) · CPC (dir.)</p><div class="chart-box"><canvas id="mIndConv"></canvas></div></div>
+          <div class="card"><h3><span class="conv-lbl">ConvForm</span> e CPC por dia</h3><p class="hint"><span class="fn-sala">ConvForm = Leads/Cliques</span><span class="fn-cafe">Conversão = Leads/LPV (site) + Leads/Cliques (form)</span><span class="fn-seg">Conv. Perfil = Seguidores ÷ Visitas ao perfil</span> (%, esq.) · CPC (dir.)</p><div class="chart-box"><canvas id="mIndConv"></canvas></div></div>
           <div class="card"><h3>CPL e Frequência por dia</h3><p class="hint">CPL (esq.) · Frequência = Impressões/Alcance (dir.)</p><div class="chart-box"><canvas id="mIndCpl"></canvas></div></div>
         </div>
 
         <h2 class="sec-title">Anúncios · leads · conversão · CPL</h2>
         <div class="trio">
           <div class="card"><h3>Leads por anúncio</h3><p class="hint">Top 10 · Ad Name</p><div class="chart-box chart-sm"><canvas id="mLeadAd"></canvas></div></div>
-          <div class="card"><h3><span class="fn-sala">Conversão do formulário</span><span class="fn-cafe">Conversão (site + formulário)</span></h3><p class="hint"><span class="fn-sala">Verde = clique que virou lead · cinza = não converteu</span><span class="fn-cafe">Verde = virou lead · cinza = não converteu (base: LPV no site, cliques no form)</span></p><div class="donut-wrap"><canvas id="mConvDonut"></canvas><div class="donut-center"><div class="dc-val" id="mConvPct">-</div><div class="dc-lbl conv-lbl">ConvForm</div></div></div></div>
+          <div class="card"><h3><span class="fn-sala">Conversão do formulário</span><span class="fn-cafe">Conversão (site + formulário)</span><span class="fn-seg">Visita ao perfil → seguidor</span></h3><p class="hint"><span class="fn-sala">Verde = clique que virou lead · cinza = não converteu</span><span class="fn-cafe">Verde = virou lead · cinza = não converteu (base: LPV no site, cliques no form)</span><span class="fn-seg">Verde = visita que virou seguidor · cinza = visitou e não seguiu</span></p><div class="donut-wrap"><canvas id="mConvDonut"></canvas><div class="donut-center"><div class="dc-val" id="mConvPct">-</div><div class="dc-lbl conv-lbl">ConvForm</div></div></div></div>
           <div class="card" style="padding:0"><div style="padding:14px 15px 4px"><h3>Compilado dos Anúncios</h3><p class="hint" style="margin:0">Menor CPL no topo · só anúncios com gasto e lead</p></div><div class="tbl-wrap" style="max-height:214px;padding:0 0 10px"><table class="dt" id="mTopCpl"></table></div></div>
         </div>
 
@@ -640,6 +645,7 @@
           <div class="tbl-wrap" style="max-height:360px"><table class="dt" id="tLeads"></table></div>
           <p class="note fn-sala" style="padding:10px 15px">Nome abreviado, e‑mail e telefone <b>mascarados</b> (página pública). A lista completa fica só na planilha.</p>
           <p class="note fn-cafe" style="padding:10px 15px">Café: o Meta (MCP) entrega a <b>contagem</b> de leads por anúncio/dia, sem nome/e‑mail/telefone — a lista mostra 1 linha por lead com data, campanha, conjunto e anúncio.</p>
+          <p class="note fn-seg" style="padding:10px 15px">O Meta não identifica quem seguiu — a lista mostra a <b>contagem de seguidores</b> por dia × anúncio.</p>
         </div>
       </div>
 
@@ -677,7 +683,7 @@
         <h2 class="sec-title">Funil de leads &amp; evolução diária</h2>
         <div class="grid funnel-grid">
           <div class="card"><div class="funnel" id="relFunnel"></div>
-            <p class="note"><span class="fn-sala">Formulário <b>nativo do Meta</b> (Lead Ad): sem landing page — o funil passa por <b>Alcance</b> e a conversão é <b>ConvForm = Leads ÷ Cliques</b>.</span><span class="fn-cafe">Café: site (Leads ÷ LPV) + formulário nativo (Leads ÷ Cliques), dados do Meta via MCP.</span> Esta dash vai até o <b>Lead</b> (sem etapas de qualificação, agendamento ou venda).</p>
+            <p class="note"><span class="fn-sala">Formulário <b>nativo do Meta</b> (Lead Ad): sem landing page — o funil passa por <b>Alcance</b> e a conversão é <b>ConvForm = Leads ÷ Cliques</b>.</span><span class="fn-cafe">Café: site (Leads ÷ LPV) + formulário nativo (Leads ÷ Cliques), dados do Meta via MCP.</span><span class="fn-seg">Funil Seguidores: Impressões → Alcance → Cliques → Visitas ao perfil → Seguidores, dados do Meta via MCP.</span> Esta dash vai até o <b>Lead</b> (sem etapas de qualificação, agendamento ou venda).</p>
           </div>
           <div class="panel">
             <div class="panel-chart"><h3>Evolução diária</h3><p class="hint">Leads (barras) · <span class="fn-sala">Qualificados (barras ciano) · </span>Gasto (linha vermelha) · CPL (linha)<span class="fn-sala"> · CPL Qualif. (tracejada)</span></p><div class="chart-box"><canvas id="rCombo"></canvas></div></div>
@@ -692,9 +698,9 @@
         <h2 class="sec-title">Distribuição de leads</h2>
         <div class="row4">
           <div class="card"><h3>Leads por conjunto</h3><p class="hint">Top 10 · Ad Set</p><div class="chart-box chart-sm"><canvas id="rAdset"></canvas></div></div>
-          <div class="card"><h3 class="fn-sala">Leads por perfil profissional</h3><h3 class="fn-cafe">Leads por campanha</h3><p class="hint"><span class="fn-sala">Resposta do formulário</span><span class="fn-cafe">Teste inicial (site) × Teste lead ads (form)</span></p><div class="chart-box chart-sm"><canvas id="rPerfil"></canvas></div></div>
-          <div class="card"><h3 class="fn-sala">Leads por plataforma</h3><h3 class="fn-cafe">Leads por dia da semana</h3><p class="hint"><span class="fn-sala">Instagram / Facebook</span><span class="fn-cafe">Dom → Sáb</span></p><div class="chart-box chart-sm"><canvas id="rPlat"></canvas></div></div>
-          <div class="card"><h3 class="fn-sala">Leads por área de atuação</h3><h3 class="fn-cafe">Leads por anúncio</h3><p class="hint"><span class="fn-sala">Top respostas</span><span class="fn-cafe">Top 10 · Ad Name</span></p><div class="chart-box chart-sm"><canvas id="rArea"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por perfil profissional</h3><h3 class="fn-cafe">Leads por campanha</h3><h3 class="fn-seg">Seguidores por conjunto</h3><p class="hint"><span class="fn-sala">Resposta do formulário</span><span class="fn-cafe">Teste inicial (site) × Teste lead ads (form)</span><span class="fn-seg">CTV 01 · 02 · 03</span></p><div class="chart-box chart-sm"><canvas id="rPerfil"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por plataforma</h3><h3 class="fn-cafe">Leads por dia da semana</h3><h3 class="fn-seg">Seguidores por dia da semana</h3><p class="hint"><span class="fn-sala">Instagram / Facebook</span><span class="fn-cafe">Dom → Sáb</span><span class="fn-seg">Dom → Sáb</span></p><div class="chart-box chart-sm"><canvas id="rPlat"></canvas></div></div>
+          <div class="card"><h3 class="fn-sala">Leads por área de atuação</h3><h3 class="fn-cafe">Leads por anúncio</h3><h3 class="fn-seg">Seguidores por anúncio</h3><p class="hint"><span class="fn-sala">Top respostas</span><span class="fn-cafe">Top 10 · Ad Name</span><span class="fn-seg">Ad Name</span></p><div class="chart-box chart-sm"><canvas id="rArea"></canvas></div></div>
         </div>
 
         <!-- ---- Top Anúncios ---- -->
@@ -710,14 +716,15 @@
         <p class="note" id="relBriefStamp"></p>
       </div>
 
-      <div class="foot"><span class="fn-sala">Sala: atualizado automaticamente a cada ~30 min via GitHub Actions + cron‑job.org. Somente leitura das planilhas.</span><span class="fn-cafe">Café: dados do Meta Ads via MCP (conta CA 01 · Giacobelli), atualizados manualmente.</span> <span id="buildFoot2"></span></div>
+      <div class="foot"><span class="fn-sala">Sala: atualizado automaticamente a cada ~30 min via GitHub Actions + cron‑job.org. Somente leitura das planilhas.</span><span class="fn-cafe">Café: dados do Meta Ads via MCP (conta CA 01 · Giacobelli), atualizados manualmente.</span><span class="fn-seg">Funil Seguidores: campanha GIACO · ENG · P1-FRIO · 24-09-26 · C1, dados do Meta via MCP (conta CA 01 · Giacobelli), atualizados manualmente.</span> <span id="buildFoot2"></span></div>
     </div>
   </div>
 </div>
 
 
-<script src="data-sala.js?t=20261221a"></script>
-<script src="data-cafe.js?t=20261221a"></script>
-<script src="dash.js?t=20261221a"></script>
+<script src="data-sala.js?t=20261223a"></script>
+<script src="data-cafe.js?t=20261223a"></script>
+<script src="data-seg.js?t=20261223a"></script>
+<script src="dash.js?t=20261223a"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 const FUNNELS = {
   sala:{key:'sala', name:'Sala do Conselho · FORM7', sub:'A Sala do Conselho · FORM7', data:window.DASH_SALA, conv:'ConvForm', lpv:false, qlf:true, preset:'mes'},
   cafe:{key:'cafe', name:'Café', sub:'Café · Meta MCP', data:window.DASH_CAFE, conv:'Conversão', lpv:true, qlf:false, preset:'todo'},
+  seg:{key:'seg', name:'Funil Seguidores', sub:'Funil Seguidores · Meta MCP', data:window.DASH_SEG, conv:'Conv. Perfil', lpv:true, qlf:false, preset:'todo', lex:true},
 };
 let FUN = FUNNELS.sala, DATA = FUN.data, LEADS = DATA.leads, META = DATA.meta, B = DATA.build;
 let TAX = B.tax_factor || 1.0;   // imposto da mídia paga (Meta Ads) — toggle "Imposto Meta"
@@ -67,6 +68,23 @@ const metaActive  = ()=> META.filter(m=>dateActive(m.d));
 /* lp = Landing Page Views (só Café/site) · cd = denominador da conversão:
    Sala (form nativo) = cliques · Café = LPV na campanha de site + cliques na de formulário. */
 const cdOf=r=>(r.cd!=null?r.cd:r.cl);
+/* FUNIL SEGUIDORES (FUN.lex): reaproveita o layout de leads trocando o vocabulário —
+   lead → SEGUIDOR (instagram_profile_follow_v2) · LPV → VISITAS AO PERFIL (profile_visit_view)
+   · CPL → Custo/Seg. · Connect → Tx Visita (visitas ÷ cliques) · conversão = seguidores ÷ visitas. */
+const LEX=[[/Page Views \(LPV\)/g,'Visitas ao perfil'],[/Custo por LPV/g,'Custo por visita'],[/Custo\/LPV/g,'Custo/Visita'],
+  [/Connect rate/g,'Tx visita'],[/\bConnect\b/g,'Tx Visita'],[/\bLPV\b/g,'Visitas'],[/Custo por lead/g,'Custo por seguidor'],
+  [/\bCPL\b/g,'Custo/Seg.'],[/\bLeads\b/g,'Seguidores'],[/\bleads\b/g,'seguidores'],[/\bLead\b/g,'Seguidor'],[/\blead\b/g,'seguidor']];
+const lx=s=>{ if(!FUN.lex||typeof s!=='string') return s; LEX.forEach(([re,t])=>{ s=s.replace(re,t); }); return s; };
+function lexDom(){
+  if(!FUN.lex) return;
+  const root=document.querySelector('.main-area')||document.body;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){ const v=n.nodeValue; if(v&&/Lead|lead|LPV|CPL|Connect/.test(v)){ const r=lx(v); if(r!==v) n.nodeValue=r; } }
+  document.querySelectorAll('input[placeholder]').forEach(el=>{ el.placeholder=lx(el.placeholder); });
+}
+if(window.Chart) Chart.register({id:'segLex', beforeUpdate(ch){ if(!FUN.lex) return;
+  (ch.config.data.datasets||[]).forEach(d=>{ d.label=lx(d.label); });
+  const sc=(ch.config.options||{}).scales||{}; Object.values(sc).forEach(s=>{ if(s&&s.title&&s.title.text) s.title.text=lx(s.title.text); }); }});
 /* LEAD QUALIFICADO (Sala): respondeu "tenho o valor disponível e estou pronto para
    investir" na pergunta do investimento de R$ 17.500 (nota A no build). */
 const isQ=l=>l.tier==='A';
@@ -509,6 +527,11 @@ function renderGeralCore(ids){
     k2[5]={label:'Custo por LPV',val:brl(dv.cplpv),aux:intf(t.lp)+' LPV · connect rate '+pct(dv.cr)};
     k2[7]={label:'Leads site × form',val:intf(nSite)+' × '+intf(nForm),aux:'Teste inicial (site) × Teste lead ads (form)'};
   }
+  if(FUN.key==='seg'){
+    // Funil Seguidores: sem rastreio por lead/plataforma -> visitas ao perfil e conversão perfil→seguidor
+    k2[5]={label:'Custo por visita ao perfil',val:brl(dv.cplpv),aux:intf(t.lp)+' visitas · tx visita '+pct(dv.cr)};
+    k2[7]={label:'Visitas → seguidor',val:pct(dv.conv),aux:intf(t.leads)+' seguidores de '+intf(t.lp)+' visitas'};
+  }
   if(FUN.qlf){
     // Sala: visão de LEAD QUALIFICADO (pronto p/ investir os R$ 17.500) — 4 cards no topo
     let bestQ=null, topQ=null, bestCampQ=null;
@@ -532,7 +555,11 @@ function renderGeralCore(ids){
   const countBy=key=>{ const m={}; fL.forEach(l=>{ const k=(typeof key==='function'?key(l):l[key])||'Sem resposta'; m[k]=(m[k]||0)+1; });
     return Object.entries(m).map(([label,leads])=>({label,leads})); };
   hbar(ids.adset, countBy('adset'), x=>x.leads, ()=>cvar('--chart-leads'), 10);
-  if(FUN.key==='cafe'){
+  if(FUN.key==='seg'){
+    hbar(ids.perfil, countBy('adset'), x=>x.leads, ()=>cvar('--chart-mqls'));
+    hbar(ids.plat, countBy(l=>weekday(l.d)), x=>x.leads, ()=>cvar('--chart-leads'));
+    hbar(ids.area, countBy('ad'), x=>x.leads, ()=>cvar('--chart-mqls'), 10);
+  } else if(FUN.key==='cafe'){
     const shortCamp=c=>String(c||'').split('|').map(s=>s.trim()).filter(Boolean).pop()||c;
     hbar(ids.perfil, countBy(l=>shortCamp(l.camp)), x=>x.leads, ()=>cvar('--chart-mqls'));
     hbar(ids.plat, countBy(l=>weekday(l.d)), x=>x.leads, ()=>cvar('--chart-leads'));
@@ -917,6 +944,15 @@ function renderMeta(){
   // lista de leads do período (todos de mídia paga — ver build.py)
   const q=fL.slice().sort((a,b)=>(a.d<b.d?1:a.d>b.d?-1:0));
   document.getElementById('qCount').textContent=q.length+' leads'+(FUN.qlf?' · '+q.filter(isQ).length+' qualificados':'');
+  if(FUN.key==='seg'){   // seguidores: 1 linha por dia × anúncio com a contagem (Meta não identifica quem seguiu)
+    const g={}; q.forEach(l=>{ const k=l.d+'|'+l.ad+'|'+l.adset; (g[k]||(g[k]={d:l.d,camp:l.camp,adset:l.adset,ad:l.ad,n:0})).n++; });
+    const rows=Object.values(g).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.n-a.n);
+    renderTable({id:'tLeads',
+      cols:[{key:'d',label:'Data',type:'date'},{key:'n',label:'Seguidores',type:'int'},{key:'ad',label:'Anúncio',type:'dim'},
+        {key:'adset',label:'Conjunto',type:'dim'},{key:'camp',label:'Campanha',type:'dim',big:true}],
+      rows:rows.map((r,i)=>({k:'s'+i, cells:r}))});
+    return;
+  }
   if(FUN.key==='cafe'){   // MCP: sem dados pessoais -> data + estrutura do anúncio
     renderTable({id:'tLeads',
       cols:[{key:'d',label:'Data',type:'date'},{key:'camp',label:'Campanha',type:'dim',big:true},
@@ -1058,7 +1094,9 @@ function setView(f,p){
   renderAll();
 }
 function setPage(p){ setView(STATE.funnel,p); }
-function renderAll(){ if(STATE.page==='meta') renderMeta(); else if(STATE.page==='rel') renderRelatorio(); else renderGeral(); }
+function renderAll(){ if(STATE.page==='meta') renderMeta(); else if(STATE.page==='rel') renderRelatorio(); else renderGeral(); lexDom(); }
+/* seguidores: tabelas re-renderizam sozinhas (ordenar/filtrar) -> reaplica o vocabulário */
+new MutationObserver(()=>{ if(FUN.lex){ clearTimeout(window._lxT); window._lxT=setTimeout(lexDom,0); } }).observe(document.body,{childList:true,subtree:true});
 
 function applyTheme(){ const t=localStorage.getItem('dm_theme'); if(t==='light') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme','dark'); }
 applyTheme();
@@ -1099,7 +1137,7 @@ document.getElementById('refreshBtn').addEventListener('click',function(){ this.
 
 syncDateInputs();
 (function boot(){ const h=(location.hash||'').replace('#','');
-  const m=h.match(/^(sala|cafe)-(geral|meta|rel)$/);
+  const m=h.match(/^(sala|cafe|seg)-(geral|meta|rel)$/);
   if(m) setView(m[1],m[2]);
   else setView('sala', (h==='meta'||h==='rel')?h:'geral');   // links antigos (#meta, #rel)
 })();
